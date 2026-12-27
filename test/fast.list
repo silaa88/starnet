@@ -2,6 +2,8 @@
 test/schema.test.js
 test/overseer.test.js
 test/company.test.js
+test/company-floor.test.js
+test/company-window.test.js
 test/overseer-recall.test.js
 test/chat-file-drop.test.js
 test/group-sessions.test.js

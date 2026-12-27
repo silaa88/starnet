@@ -206,7 +206,7 @@ function makeCompany(deps) {
      no department goes in its own "other" line, so the lines always add up to the total. */
   function report(o) {
     const days = [1, 7, 30].includes(Number(o.days)) ? Number(o.days) : 0, from = days ? now() - days * DAY_MS : 0;
-    const blank = d => ({ id: d ? d.id : '', runs: 0, done: 0, failed: 0, stopped: 0, spendUsd: 0, unpricedRuns: 0, planRuns: 0, lastRunAt: 0, money: {} });
+    const blank = d => ({ id: d ? d.id : '', runs: 0, done: 0, failed: 0, stopped: 0, spendUsd: 0, unpricedCharges: 0, planCharges: 0, lastRunAt: 0, money: {} });
     const lines = new Map(departments.map(d => [d.id, blank(d)])), other = blank(null);
     const lineOf = d => (d && lines.get(d.id)) || other;
     for (const r of o.runs || []) {
@@ -218,8 +218,8 @@ function makeCompany(deps) {
     for (const r of o.spend || []) {
       if (!r || !(r.ts >= from)) continue;
       const l = lineOf(departmentOf(r.agentId));
-      if (r.unmetered) l.planRuns += 1; else l.spendUsd += Number(r.usd) || 0;
-      if (r.unpriced) l.unpricedRuns += 1;
+      if (r.unmetered) l.planCharges += 1; else l.spendUsd += Number(r.usd) || 0;
+      if (r.unpriced) l.unpricedCharges += 1;
     }
     const fromDay = days ? new Date(from).toISOString().slice(0, 10) : '';
     for (const e of entries()) {
@@ -229,7 +229,7 @@ function makeCompany(deps) {
     }
     const all = [...lines.values(), other], total = blank(null);
     for (const l of all) {
-      for (const k of ['runs', 'done', 'failed', 'stopped', 'spendUsd', 'unpricedRuns', 'planRuns']) total[k] += l[k];
+      for (const k of ['runs', 'done', 'failed', 'stopped', 'spendUsd', 'unpricedCharges', 'planCharges']) total[k] += l[k];
       total.lastRunAt = Math.max(total.lastRunAt, l.lastRunAt);
       for (const [cur, m] of Object.entries(l.money)) { const t = total.money[cur] || (total.money[cur] = { revenue: 0, expense: 0 }); t.revenue += m.revenue; t.expense += m.expense; }
     }
