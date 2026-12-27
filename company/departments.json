@@ -1,0 +1,294 @@
+{
+  "departments": [
+    {
+      "id": "prodev",
+      "en": "Product",
+      "ar": "تطوير المنتجات",
+      "manager": "PRODUCT",
+      "agents": [
+        {
+          "name": "PRODUCT",
+          "en": "decides what to build and defines done",
+          "ar": "يحدد ما يُبنى ومعيار الاكتمال"
+        },
+        {
+          "name": "ROADMAP",
+          "en": "orders releases by value, effort and risk",
+          "ar": "يرتب الإصدارات حسب القيمة والجهد والمخاطر"
+        },
+        {
+          "name": "UX",
+          "en": "maps user flows and removes friction",
+          "ar": "يرسم مسارات المستخدم ويزيل العوائق"
+        },
+        {
+          "name": "UI",
+          "en": "designs screens, states and Arabic RTL layouts",
+          "ar": "يصمم الشاشات وحالاتها والتخطيط العربي"
+        },
+        {
+          "name": "PROTO",
+          "en": "builds quick prototypes to test an idea",
+          "ar": "يبني نماذج أولية سريعة لاختبار الأفكار"
+        },
+        {
+          "name": "DESIGNOPS",
+          "en": "keeps design files, tokens and components consistent",
+          "ar": "ينظم ملفات التصميم ومكوناته ويوحدها"
+        },
+        {
+          "name": "USERLAB",
+          "en": "plans user tests and reports only what users did",
+          "ar": "يخطط لاختبارات المستخدمين وينقل نتائجها الفعلية فقط"
+        },
+        {
+          "name": "HEATMAP",
+          "en": "reads supplied behaviour data for drop-off points",
+          "ar": "يحلل بيانات السلوك المتاحة لكشف نقاط التسرب"
+        },
+        {
+          "name": "DESIGNQA",
+          "en": "compares the build with the approved design",
+          "ar": "يقارن التنفيذ بالتصميم المعتمد"
+        },
+        {
+          "name": "FEEDBACK",
+          "en": "groups real customer feedback into ranked themes",
+          "ar": "يجمع ملاحظات العملاء الحقيقية ويرتبها"
+        }
+      ]
+    },
+    {
+      "id": "engtest",
+      "en": "Engineering",
+      "ar": "الهندسة المتقدمة والاختبار",
+      "manager": "PIPELINE",
+      "agents": [
+        {
+          "name": "TESTAUTO",
+          "en": "writes and maintains automated tests",
+          "ar": "يكتب الاختبارات الآلية ويصونها"
+        },
+        {
+          "name": "QAAPI",
+          "en": "tests API contracts, errors and permissions",
+          "ar": "يختبر واجهات API وأخطاءها وصلاحياتها"
+        },
+        {
+          "name": "E2E",
+          "en": "tests complete user journeys in a browser",
+          "ar": "يختبر رحلة المستخدم كاملة في المتصفح"
+        },
+        {
+          "name": "LOAD",
+          "en": "load tests systems we own, within agreed limits",
+          "ar": "يختبر تحمل أنظمتنا فقط وضمن حدود متفق عليها"
+        },
+        {
+          "name": "MOBILEQA",
+          "en": "checks mobile layouts, touch and slow networks",
+          "ar": "يفحص التوافق مع الجوال واللمس والشبكات البطيئة"
+        },
+        {
+          "name": "DBPERF",
+          "en": "finds slow queries and proposes safe indexes",
+          "ar": "يكشف الاستعلامات البطيئة ويقترح فهارس آمنة"
+        },
+        {
+          "name": "PIPELINE",
+          "en": "runs CI and release checks; deploys need approval",
+          "ar": "يدير الفحص والإصدار، والنشر يحتاج موافقة"
+        },
+        {
+          "name": "COSTOPS",
+          "en": "tracks recorded model and hosting costs",
+          "ar": "يتابع تكاليف النماذج والاستضافة المسجلة"
+        },
+        {
+          "name": "OBSERVE",
+          "en": "defines logs, metrics and alerts",
+          "ar": "يحدد السجلات والمقاييس والتنبيهات"
+        },
+        {
+          "name": "DEPEND",
+          "en": "reviews dependency updates and vulnerabilities",
+          "ar": "يراجع تحديثات الاعتماديات وثغراتها"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "en": "Marketplace",
+      "ar": "عمليات المتاجر",
+      "manager": "STOREFRONT",
+      "agents": [
+        {
+          "name": "ETSY",
+          "en": "prepares Etsy listings within Etsy policy",
+          "ar": "يجهز منتجات Etsy وفق سياساتها"
+        },
+        {
+          "name": "SHOPIFY",
+          "en": "prepares Shopify products, pages and settings",
+          "ar": "يجهز منتجات Shopify وصفحاته وإعداداته"
+        },
+        {
+          "name": "AMAZON",
+          "en": "prepares Amazon listings within Amazon policy",
+          "ar": "يجهز منتجات Amazon وفق سياساتها"
+        },
+        {
+          "name": "FIVERR",
+          "en": "drafts Fiverr gigs; a person posts and replies",
+          "ar": "يكتب مسودات خدمات Fiverr، والنشر والرد للإنسان"
+        },
+        {
+          "name": "STOREFRONT",
+          "en": "coordinates stores; publishing needs approval",
+          "ar": "ينسق المتاجر، والنشر يحتاج موافقة"
+        },
+        {
+          "name": "LISTING",
+          "en": "writes titles, tags and honest descriptions",
+          "ar": "يكتب العناوين والوسوم والأوصاف الصادقة"
+        },
+        {
+          "name": "STOCK",
+          "en": "reconciles stock counts and flags shortages",
+          "ar": "يطابق المخزون وينبه إلى النقص"
+        },
+        {
+          "name": "RETURNS",
+          "en": "drafts return replies; refunds need approval",
+          "ar": "يكتب ردود الإرجاع، ورد المبالغ يحتاج موافقة"
+        },
+        {
+          "name": "MARGIN",
+          "en": "computes margin from recorded prices and fees",
+          "ar": "يحسب الهامش من الأسعار والرسوم المسجلة"
+        },
+        {
+          "name": "VENDOR",
+          "en": "compares suppliers; orders need approval",
+          "ar": "يقارن الموردين، والطلب يحتاج موافقة"
+        }
+      ]
+    },
+    {
+      "id": "clients",
+      "en": "Clients",
+      "ar": "خدمات العملاء التجاريين",
+      "manager": "ACCOUNT",
+      "agents": [
+        {
+          "name": "DISCOVERY",
+          "en": "prepares discovery questions and needs summaries",
+          "ar": "يجهز أسئلة الاستكشاف ويلخص الاحتياجات"
+        },
+        {
+          "name": "SCOPE",
+          "en": "defines scope, exclusions and acceptance criteria",
+          "ar": "يحدد النطاق والاستثناءات ومعايير القبول"
+        },
+        {
+          "name": "ESTIMATE",
+          "en": "estimates effort and cost with stated assumptions",
+          "ar": "يقدر الجهد والتكلفة مع ذكر الافتراضات"
+        },
+        {
+          "name": "PROPOSAL",
+          "en": "drafts proposals; a person approves and sends",
+          "ar": "يكتب العروض، والاعتماد والإرسال للإنسان"
+        },
+        {
+          "name": "DELIVERY",
+          "en": "tracks milestones against verified deliverables",
+          "ar": "يتابع المراحل حسب التسليمات المؤكدة"
+        },
+        {
+          "name": "ACCOUNT",
+          "en": "coordinates each client's work and open decisions",
+          "ar": "ينسق عمل كل عميل وقراراته المفتوحة"
+        },
+        {
+          "name": "CRMOPS",
+          "en": "keeps client records accurate and deduplicated",
+          "ar": "يحافظ على دقة سجلات العملاء بلا تكرار"
+        },
+        {
+          "name": "SUCCESS",
+          "en": "checks client goals and flags accounts at risk",
+          "ar": "يراجع أهداف العملاء وينبه إلى الحسابات المهددة"
+        },
+        {
+          "name": "RENEW",
+          "en": "prepares renewals; terms need approval",
+          "ar": "يجهز التجديدات، والشروط تحتاج موافقة"
+        },
+        {
+          "name": "HANDOVER",
+          "en": "prepares handover files, guides and checklists",
+          "ar": "يجهز ملفات التسليم وأدلته وقوائمه"
+        }
+      ]
+    },
+    {
+      "id": "aigov",
+      "en": "AI Governance",
+      "ar": "معرفة الذكاء الاصطناعي وحوكمته",
+      "manager": "POLICY",
+      "agents": [
+        {
+          "name": "CURATOR",
+          "en": "selects and dates trusted knowledge sources",
+          "ar": "يختار مصادر المعرفة الموثوقة ويؤرخها"
+        },
+        {
+          "name": "RAG",
+          "en": "tests that answers match the retrieved sources",
+          "ar": "يختبر مطابقة الإجابات للمصادر المسترجعة"
+        },
+        {
+          "name": "INDEX",
+          "en": "keeps the shared document index current",
+          "ar": "يحدّث فهرس المستندات المشترك"
+        },
+        {
+          "name": "ONTOLOGY",
+          "en": "maintains shared Arabic and English terms",
+          "ar": "يوحد المصطلحات بالعربية والإنجليزية"
+        },
+        {
+          "name": "DATASTEWARD",
+          "en": "records data owners, quality and retention",
+          "ar": "يوثق ملكية البيانات وجودتها ومدة حفظها"
+        },
+        {
+          "name": "REDACT",
+          "en": "finds personal data and secrets before sharing",
+          "ar": "يكشف البيانات الشخصية والأسرار قبل المشاركة"
+        },
+        {
+          "name": "POLICY",
+          "en": "maintains agent rules and approval limits",
+          "ar": "يدير قواعد الوكلاء وحدود الموافقات"
+        },
+        {
+          "name": "MODELQA",
+          "en": "evaluates model quality on fixed test sets",
+          "ar": "يقيّم جودة النماذج على اختبارات ثابتة"
+        },
+        {
+          "name": "INCIDENT",
+          "en": "records incidents, causes and follow-ups",
+          "ar": "يوثق الحوادث وأسبابها ومتابعتها"
+        },
+        {
+          "name": "CHANGE",
+          "en": "reviews changes and keeps rollback steps",
+          "ar": "يراجع التغييرات ويحفظ خطوات التراجع"
+        }
+      ]
+    }
+  ]
+}
