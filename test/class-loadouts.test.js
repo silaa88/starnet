@@ -221,7 +221,7 @@ const TOOL_OWNER = {
 };
 // confirm every owner claim is actually true in the registry (guards the test's own map)
 const TOOL_TO_TYPE = {};
-for (const [type, grants] of Object.entries(CAP_REGISTRY)) for (const g of grants) TOOL_TO_TYPE[g.tool] = type;
+for (const [type, grants] of Object.entries(CAP_REGISTRY)) if (type !== 'department') for (const g of grants) TOOL_TO_TYPE[g.tool] = type;   // department lends one orchestrator tool to a manager's run; it owns none
 for (const [tool, owner] of Object.entries(TOOL_OWNER)) A.eq(TOOL_TO_TYPE[tool], owner, 'test map matches registry: ' + tool + ' -> ' + owner);
 for (const b of CATALOG) {
   const kit = new Set(b.kit);

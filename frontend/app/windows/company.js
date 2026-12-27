@@ -15,21 +15,21 @@
     overview: ['OVERVIEW', 'نظرة عامة'], agents: ['AGENTS', 'الموظفون'], money: ['MONEY', 'المال'], reports: ['REPORTS', 'التقارير'], setup: ['SET UP', 'الإعداد'],
     working: ['Working', 'يعملون الآن'], waiting: ['Waiting', 'في الانتظار'], standby: ['Standby', 'استعداد'], aboard: ['Aboard', 'على المحطة'], cap: ['At once', 'الحد المتزامن'], noCap: ['no limit', 'بلا حد'],
     spentToday: ['Model spend, 24 h', 'إنفاق النماذج، 24 ساعة'], dayLimit: ['Daily limit (USD)', 'الحد اليومي (دولار)'], save: ['SAVE', 'حفظ'], saved: ['Saved.', 'تم الحفظ.'], unknown: ['unknown', 'غير معروف'],
-    stopAll: ['STOP ALL AGENTS', 'إيقاف جميع الوكلاء'], stopAsk: ['Press again to stop everyone', 'اضغط مرة أخرى لإيقاف الجميع'], stopped: ['Every agent was told to stop.', 'صدر أمر الإيقاف لجميع الوكلاء.'],
+    stopAll: ['STOP ALL AGENTS', 'إيقاف جميع الوكلاء'], stopAsk: ['Press again to stop everyone', 'اضغط مرة أخرى لإيقاف الجميع'], haltSent: ['Every agent was told to stop.', 'صدر أمر الإيقاف لجميع الوكلاء.'],
     names: ['NAMES ON THE FLOOR', 'الأسماء على الأرضية'], on: ['ON', 'ظاهرة'], off: ['OFF', 'مخفية'],
     department: ['Department', 'القسم'], manager: ['Manager', 'المدير'], priority: ['Priority', 'الأولوية'], agent: ['Agent', 'الموظف'], status: ['Status', 'الحالة'], task: ['Present task', 'المهمة الحالية'], from: ['sent by', 'من'],
     atWork: ['Working', 'يعمل الآن'], team: ['Waiting for the team', 'بانتظار الفريق'], queuedOne: ['Waiting', 'في الانتظار'],
     urgent: ['Urgent', 'عاجل'], high: ['High', 'مرتفع'], normal: ['Normal', 'عادي'], low: ['Low', 'منخفض'],
-    resuming: ['waiting to continue', 'ينتظر ليكمل'], missing: ['not aboard', 'غير موجود'], ceo: ['CEO', 'الرئيس التنفيذي'],
+    resuming: ['waiting to continue', 'ينتظر ليكمل'], absent: ['not aboard', 'غير موجود'], ceo: ['CEO', 'الرئيس التنفيذي'],
     noCompany: ['No company is set up yet. SET UP adds the 20 departments.', 'لم تُنشأ الشركة بعد. من «الإعداد» تُضاف الأقسام العشرون.'],
     search: ['Search a name, department or task', 'ابحث باسم أو قسم أو مهمة'], none: ['Nothing to show.', 'لا شيء للعرض.'],
-    failed: ['The station did not answer. What you see may be out of date.', 'لم ترد المحطة. قد يكون المعروض قديما.'],
+    offline: ['The station did not answer. What you see may be out of date.', 'لم ترد المحطة. قد يكون المعروض قديما.'],
     kind: ['Type', 'النوع'], revenue: ['Revenue', 'إيراد'], expense: ['Expense', 'مصروف'], amount: ['Amount', 'المبلغ'], currency: ['Currency', 'العملة'], date: ['Date', 'التاريخ'],
     reference: ['Reference', 'المرجع'], refHint: ['invoice, order or transaction number', 'رقم فاتورة أو طلب أو معاملة'], note: ['Note', 'ملاحظة'], add: ['RECORD', 'تسجيل'], company: ['Whole company', 'الشركة كلها'],
     moneyNote: ['Record only money that has really moved. Agents cannot add entries.', 'سجّل فقط المال الذي تحرك فعلا. لا يستطيع الوكلاء إضافة قيود.'],
     void: ['VOID', 'إلغاء'], voidWhy: ['Why is it void?', 'سبب الإلغاء؟'], voided: ['void', 'ملغى'],
     d1: ['24 hours', '24 ساعة'], d7: ['7 days', '7 أيام'], d30: ['30 days', '30 يوما'], d0: ['Everything kept', 'كل المحفوظ'],
-    runs: ['Runs', 'التشغيلات'], done: ['Ended normally', 'انتهت طبيعيا'], failedRuns: ['Failed or cut short', 'فشلت أو انقطعت'], stoppedRuns: ['Stopped', 'أُوقفت'], spend: ['Model spend', 'إنفاق النماذج'],
+    runs: ['Runs', 'التشغيلات'], ended: ['Ended normally', 'انتهت طبيعيا'], askedYou: ['Asked you', 'سألتك'], unfinishedRuns: ['Did not finish', 'لم تكتمل'], haltedRuns: ['Stopped', 'أُوقفت'], spend: ['Model spend', 'إنفاق النماذج'],
     net: ['Net', 'الصافي'], other: ['Outside departments', 'خارج الأقسام'], total: ['Total', 'المجموع'], unpriced: ['model charges of unknown cost', 'قيود تكلفتها غير معروفة'], plan: ['on a plan or local model', 'باشتراك أو نموذج محلي'],
     reportNote: ['"Ended normally" means the agent finished its turn. It does not prove the work is right: open the result and check it. Model spend is not in the recorded expenses.', '«انتهت طبيعيا» تعني أن الوكيل أنهى دوره، ولا تثبت صحة العمل: افتح النتيجة وراجعها. إنفاق النماذج غير محسوب ضمن المصروفات المسجلة.'],
     setupIntro: ['The company is 20 departments and 170 agents, ATLAS and the 20 managers included.', 'الشركة 20 قسما و170 موظفا، ومنهم ATLAS والمديرون العشرون.'],
@@ -46,8 +46,10 @@
   const usd = n => '$' + (Number(n) || 0).toFixed(2);
   const coin = milli => { const s = (Math.abs(milli) / 1000).toFixed(3).replace(/0$/, ''); return (milli < 0 ? '-' : '') + s; };
   const ltr = s => '<bdi dir="ltr">' + esc(s) + '</bdi>';
-  const api = (path, body) => fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined)
-    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || j.message || ('HTTP ' + r.status)); return j; });
+  const api = async (path, body) => {
+    if (!body) return Harness.api.get(path);
+    const r = await Harness.api.post(path, body); if (!r.ok) throw new Error(Harness.api.why(r)); return r.j;
+  };
   const crew = () => (typeof App !== 'undefined' && App.agents) ? App.agents() : [];
   const nameOf = id => (crew().find(a => a.id === id) || {}).name || id;
   const $ = s => root && root.querySelector(s);
@@ -76,7 +78,7 @@
       + '<button type="button" class="bb sm" data-act="names">' + esc(t('names')) + ': ' + esc(t(CrewTags.isOn() ? 'on' : 'off')) + '</button><button type="button" class="bb sm co-stop" data-act="stop">' + esc(t(Date.now() < armed ? 'stopAsk' : 'stopAll')) + '</button></div>'
       + (data.departments.length ? table([t('department'), t('manager'), t('aboard'), t('working'), t('waiting'), t('priority')], data.departments.map(d => {
         const n = m => d.members.filter(id => m.has(id)).length;
-        return '<tr><th scope="row">' + esc(deptName(d)) + '</th><td>' + ltr(nameOf(d.manager)) + (aboard.has(d.manager) ? '' : ' <span class="bad">' + esc(t('missing')) + '</span>') + '</td><td>' + d.members.filter(id => aboard.has(id)).length + ' / ' + d.members.length
+        return '<tr><th scope="row">' + esc(deptName(d)) + '</th><td>' + ltr(nameOf(d.manager)) + (aboard.has(d.manager) ? '' : ' <span class="bad">' + esc(t('absent')) + '</span>') + '</td><td>' + d.members.filter(id => aboard.has(id)).length + ' / ' + d.members.length
           + '</td><td>' + d.members.filter(atWork).length + '</td><td>' + n(q) + '</td><td><select data-dept="' + esc(d.id) + '" aria-label="' + esc(t('priority') + ': ' + deptName(d)) + '">'
           + ['urgent', 'high', 'normal', 'low'].map(p => '<option value="' + p + '"' + (p === d.priority ? ' selected' : '') + '>' + esc(t(p)) + '</option>').join('') + '</select></td></tr>';
       })) : '<p class="co-empty">' + esc(t('noCompany')) + '</p>');
@@ -115,11 +117,11 @@
   async function reportsPane() {
     const r = await api('/api/company/report?days=' + days), byId = new Map(data.departments.map(d => [d.id, d]));
     const money = (l, f) => Object.entries(l.money).map(([c, m]) => ltr(coin(f(m)) + ' ' + c)).join('<br>') || '—';
-    const row = (l, name) => '<tr><th scope="row">' + esc(name) + '</th><td>' + l.runs + '</td><td>' + l.done + '</td><td>' + l.failed + '</td><td>' + l.stopped + '</td><td>' + ltr(usd(l.spendUsd))
+    const row = (l, name) => '<tr><th scope="row">' + esc(name) + '</th><td>' + l.runs + '</td><td>' + l.finished + '</td><td>' + l.waitingOnYou + '</td><td>' + l.unfinished + '</td><td>' + l.halted + '</td><td>' + ltr(usd(l.spendUsd))
       + (l.unpricedCharges ? '<br><small>' + l.unpricedCharges + ' ' + esc(t('unpriced')) + '</small>' : '') + (l.planCharges ? '<br><small>' + l.planCharges + ' ' + esc(t('plan')) + '</small>' : '') + '</td><td>' + money(l, m => m.revenue) + '</td><td>' + money(l, m => m.expense) + '</td><td>' + money(l, m => m.revenue - m.expense) + '</td></tr>';
     return '<div class="co-row">' + [1, 7, 30, 0].map(n => '<button type="button" class="bb sm' + (n === days ? ' on' : '') + '" aria-pressed="' + (n === days) + '" data-days="' + n + '">' + esc(t('d' + n)) + '</button>').join('') + '</div><p class="co-note">' + esc(t('reportNote')) + '</p>'
       + (r.booksError ? '<p class="bad">' + esc(r.booksError) + '</p>' : '')
-      + table([t('department'), t('runs'), t('done'), t('failedRuns'), t('stoppedRuns'), t('spend'), t('revenue'), t('expense'), t('net')],
+      + table([t('department'), t('runs'), t('ended'), t('askedYou'), t('unfinishedRuns'), t('haltedRuns'), t('spend'), t('revenue'), t('expense'), t('net')],
         r.departments.map(l => row(l, deptName(byId.get(l.id) || { en: l.id, ar: l.id }))).concat(row(r.other, t('other')), row(r.total, t('total')).replace('<tr>', '<tr class="co-total">')));
   }
   function setupPane() {
@@ -137,17 +139,17 @@
     root.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.textContent = t(b.dataset.tab); b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     $('[data-act="lang"]').textContent = lang === 'ar' ? 'ENGLISH' : 'العربية';
     const pane = $('.co-pane');
-    if (!data) { pane.innerHTML = '<p class="' + (failed ? 'bad' : '') + '">' + esc(failed ? t('failed') : '…') + '</p>'; return; }
+    if (!data) { pane.innerHTML = '<p class="' + (failed ? 'bad' : '') + '">' + esc(failed ? t('offline') : '…') + '</p>'; return; }
     let html;
     try { html = await { overview, agents: agentsPane, money: moneyPane, reports: reportsPane, setup: setupPane }[tab](); }
-    catch (e) { html = '<p class="bad">' + esc(t('failed')) + ' ' + esc(e.message) + '</p>'; }
+    catch (e) { html = '<p class="bad">' + esc(t('offline')) + ' ' + esc(e.message) + '</p>'; }
     if (mine === drawing) pane.innerHTML = html;
   }
   async function tick() {
     if (!root || !root.isConnected) { clearInterval(timer); timer = null; return; }
     if (document.hidden || busy) return;
     await load();
-    if (failed) return say(t('failed'), true);
+    if (failed) return say(t('offline'), true);
     // never repaint what the Commander is typing in or choosing from
     if (tab === 'agents') { const el = $('#co-agents'); if (el) el.innerHTML = agentsTable(); }
     else if (tab === 'overview' && !$('.co-pane').contains(document.activeElement)) draw();
@@ -196,7 +198,7 @@
       else if (act === 'limit') { await api('/api/budget/caps', { perDay: $('#co-limit').value === '' ? null : Number($('#co-limit').value) }); await load(); await draw(); say(t('saved')); }
       else if (act === 'stop') {
         if (Date.now() > armed) { armed = Date.now() + 4000; b.textContent = t('stopAsk'); setTimeout(() => { if (b.isConnected) b.textContent = t('stopAll'); }, 4100); return; }
-        armed = 0; await api('/api/halt', {}); await load(); await draw(); say(t('stopped'));
+        armed = 0; await api('/api/halt', {}); await load(); await draw(); say(t('haltSent'));
       }
       else if (act === 'setup') await setUp();
     } catch (e) { say(e.message, true); }
@@ -226,6 +228,7 @@
     root.addEventListener('input', ev => { if (ev.target.id === 'co-q') { query = ev.target.value; $('#co-agents').innerHTML = agentsTable(); } });
     draw(); load().then(draw);
     clearInterval(timer); timer = setInterval(tick, 2000);
+    H.scopeOf(body).own('company-poll', () => { clearInterval(timer); timer = null; });
   }
   StationUI.registerWindow('company', 'COMPANY', build, { wide: true, className: 'company-win', onClose: () => { clearInterval(timer); timer = null; root = null; } });
   // the floor shows a company's names from the first load, without opening the window

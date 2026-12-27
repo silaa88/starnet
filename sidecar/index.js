@@ -23351,20 +23351,14 @@ async function runOnceCore(o) {
   // team.dispatch (Stage 2 orchestrator): registered every run but only EXPOSED when an 'orchestrator' object is
   // in the room — conferred ONLY on the lead run (below), so a delegated worker can never re-delegate. It calls
   // THIS SAME runOnce per worker; the roster supplies each worker's composed identity (system prompt + model).
-  // a manager lends its waiting team its slot; the lead keeps its own (the Commander may talk to it) unless every slot is taken. A background worker outlives the run: no loan
-  const lendsSlot = (wo) => company.active() && !(wo && wo.detachedConsent) && (!!o.department || (concurrencyGate.max() > 0 && concurrencyGate.active() >= concurrencyGate.max()));
-  const runWorkerOnce = (callerCredential && o.keyInRequest === true && runKey)
-      ? (wo) => runOnce((wo && wo.key === runKey && wo.provider && normalizeProvider(wo.provider) === providerId) ? Object.assign({}, wo, { keyInRequest: true }) : wo)
-      : runOnce;
   makeOrchestrationTools({
+    inCompany: deps => company.forTeam(o, slot, concurrencyGate, deps),   // a company's own crew list, priorities and slot loan; unchanged on any other station
     // F4: a worker that goes out on the lead's own key and provider (the lead's wire, a clone of the lead) keeps the lead's mark
     // that the key came in THIS /api/run body, so it runs where the lead runs; a worker on any other key or provider never has it
-    runOnce: (wo) => {
-      if (wo && !wo.priority && o.priority) wo = Object.assign({}, wo, { priority: o.priority });   // a team works at the priority of the job it was given
-      return lendsSlot(wo) ? slot.whileWorkerRuns(() => runWorkerOnce(wo)) : runWorkerOnce(wo);
-    },
-    ...company.dispatchDeps(o), lendsSlot, roster: () => o.department ? company.crewOf(o.department, agentRoster) : agentRoster,
-    key: runKey, model, provider: providerId, baseUrl, reasoningEffort, subagents,
+    runOnce: (callerCredential && o.keyInRequest === true && runKey)
+      ? (wo) => runOnce((wo && wo.key === runKey && wo.provider && normalizeProvider(wo.provider) === providerId) ? Object.assign({}, wo, { keyInRequest: true }) : wo)
+      : runOnce,
+    roster: () => agentRoster, key: runKey, model, provider: providerId, baseUrl, reasoningEffort, subagents,
     ...WorkerContinuation.deps(),   // a resumed background worker continues from its journal's checkpoint when the host proves that safe (default OFF)
     finalizeDispatchDelivery: (id, envelope) => dispatchDeliveryStore.finalizeDispatchDelivery(dispatchDeliveryDeps, id, envelope),
     runRecord: (id) => runView('orchestration', runStore.latest(id)),   // team.subagents {runId}: verify a foreground dispatch against run history (#57)
@@ -25325,8 +25319,9 @@ async function runOnceCore(o) {
     const org = (company.active() && agentId === Company.CEO && !grantedRun && !stageTeam.note) ? company.leadBrief(agentRoster) : null;
     if (org) teamNote += org.text;
     for (const [aid, ident] of agentRoster) {
-      if (aid === agentId || stageTeam.leaves(aid) || (org && org.listed.has(aid))) continue;
+      if (aid === agentId || stageTeam.leaves(aid)) continue;
       if (grantedRun) { lines.push('  - ' + aid); continue; }   // GHSA-2hpj NEW-1: a granted run lists its crew by id only
+      if (org && org.listed.has(aid)) continue;   // already named under its department
       const track = String((ident && ident.track) || '').trim();
       if (track) anyTrack = true;
       lines.push('  - ' + aid + ' (' + (ident.name || aid) + ')' + (ident.role ? ' — ' + ident.role : '') + (track ? ' [' + track + ']' : ''));

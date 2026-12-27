@@ -610,6 +610,7 @@
 
   function makeOrchestrationTools(deps) {
     deps = deps || {};
+    if (deps.inCompany) deps = deps.inCompany(deps);
     const runOnce = deps.runOnce;
     const roster = (typeof deps.roster === 'function') ? deps.roster : (() => new Map());
     const key = deps.key;

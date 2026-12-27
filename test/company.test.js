@@ -100,9 +100,11 @@ function station(rows) {
     { runId: '3', agentId: 'loose', reason: 'cancelled', ts: clock - 1000 }, { runId: '4', agentId: 'price', reason: 'done', ts: clock - 9 * day }, { runId: '5', agentId: 'price', reason: 'done', internal: true, ts: clock }];
   const spend = [{ agentId: 'price', usd: 0.5, ts: clock }, { agentId: 'price', usd: 9, unmetered: true, ts: clock }, { agentId: 'loose', usd: 0.25, unpriced: true, ts: clock }];
   let r = c.report({ days: 7, runs, spend }), s = r.departments.find(d => d.id === 'sales');
-  A.eq([s.runs, s.done, s.failed, s.spendUsd, s.planCharges].join(), '2,1,1,0.5,1', 'a department\'s own runs and paid spend, in the period');
+  A.eq([s.runs, s.finished, s.unfinished, s.spendUsd, s.planCharges].join(), '2,1,1,0.5,1', 'a department\'s own runs and paid spend, in the period');
   A.eq(s.money.AED.revenue, 100300, 'revenue adds up exactly');
-  A.eq(r.other.stopped, 1, 'work outside the departments has its own line');
+  const ends = c.report({ days: 0, spend: [], runs: ['empty', 'asked', 'cut_short', 'succeeded'].map((outcome, i) => ({ runId: 'o' + i, agentId: 'price', reason: 'done', outcome, ts: clock })) }).total;
+  A.eq([ends.finished, ends.waitingOnYou, ends.unfinished].join(), '1,1,2', 'an empty or cut short answer is not counted as finished, though its turn ended "done"');
+  A.eq(r.other.halted, 1, 'work outside the departments has its own line');
   A.eq(r.total.spendUsd, 0.75, 'and the lines add up to the total');
   A.eq(r.total.unpricedCharges, 1, 'a run whose cost is unknown is counted as unknown');
   A.eq(JSON.stringify(r.total.money), '{"AED":{"revenue":100300,"expense":0},"USD":{"revenue":0,"expense":30000}}', 'currencies are never mixed');

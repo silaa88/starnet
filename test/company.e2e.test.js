@@ -90,7 +90,7 @@ function startModel() {
     A.ok(named, 'the station names the real task of an agent at work, and who sent it');
     A.eq((await call('/api/company')).body.working.length, 0, 'and nobody is shown working once the job is over');
     const rep = (await call('/api/company/report?days=1')).body, alpha = rep.departments.find(d => d.id === 'alpha');
-    A.eq(alpha.runs + ' ' + alpha.done + ' ' + rep.other.runs, '4 4 1', 'the report counts the real runs of a department; the lead, in no department here, is on the other line');
+    A.eq(alpha.runs + ' ' + alpha.finished + ' ' + rep.other.runs, '4 4 1', 'the report counts the real runs of a department; the lead, in no department here, is on the other line');
     A.eq(rep.departments.find(d => d.id === 'beta').runs, 4, 'a refused hand-off is no run');
 
     // ---- urgent first ----

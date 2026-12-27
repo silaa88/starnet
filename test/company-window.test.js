@@ -18,9 +18,9 @@ function page(company, agents) {
   let build = null, clicks = {}; const pane = { innerHTML: '', contains: () => false }, tabs = [], langBtn = {}, say = { classList: { toggle() {} } };
   const root = { isConnected: true, contains: () => true, addEventListener: (k, f) => { clicks[k] = f; }, querySelectorAll: () => tabs, querySelector: s => s === '.co-pane' ? pane : s === '.co-say' ? say : s.includes('lang') ? langBtn : null };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const box = { StationUI: { h: { esc }, registerWindow: (k, t, f) => { build = f; } }, App: { agents: () => agents }, CrewTags: { setCompany() {}, isOn: () => true },
+  const box = { StationUI: { h: { esc, scopeOf: () => ({ own() {} }) }, registerWindow: (k, t, f) => { build = f; } }, App: { agents: () => agents }, CrewTags: { setCompany() {}, isOn: () => true },
     CompanyData: require('../frontend/app/companydata.js'), CompanyFloor: require('../frontend/app/companyfloor.js'), localStorage: { getItem: () => null, setItem() {} }, navigator: { language: 'en-US' }, document: { hidden: false },
-    fetch: async p => ({ ok: true, json: async () => p === '/api/company' ? company : { spentToday: null, caps: { perDay: 25 } } }), setInterval: () => 1, clearInterval() {}, setTimeout() {}, console };
+    Harness: { api: { get: async p => p === '/api/company' ? company : { spentToday: null, caps: { perDay: 25 } } } }, setInterval: () => 1, clearInterval() {}, setTimeout() {}, console };
   require('node:vm').runInNewContext(src, box);
   build({ set innerHTML(_) {}, firstChild: root });
   const tick = () => new Promise(r => setTimeout(r, 20));

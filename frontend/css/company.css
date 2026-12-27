@@ -1,6 +1,6 @@
 /* COMPANY window (app/windows/company.js). Logical properties only, so Arabic mirrors without a second sheet. */
 .co { display: flex; flex-direction: column; gap: var(--s-2); height: 100%; min-height: 0; font-size: var(--fs-2); color: var(--text); }
-.co[lang="ar"] { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif; line-height: 1.6; letter-spacing: 0; }
+.co[lang="ar"] { font-family: VT323, "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif; line-height: 1.6; letter-spacing: 0; }
 .co[lang="ar"] .bb { font-family: inherit; letter-spacing: 0; }
 .co-head, .co-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
 .co-head { justify-content: space-between; }

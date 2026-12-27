@@ -13,6 +13,7 @@
 
    Pure given its edges (store, books io, clock, newId): no ambient time, no disk of its own. */
 'use strict';
+const RunOutcome = require('../frontend/app/runoutcome.js');
 
 const CEO = 'agent';
 const PRIORITIES = Object.freeze(['urgent', 'high', 'normal', 'low']);
@@ -144,6 +145,18 @@ function makeCompany(deps) {
   const dispatchDeps = run => !active() ? {} : Object.assign({ companyPriorities: PRIORITIES, priorityFor: (id, asked) => priorityOf(id, asked || run.priority) },
     run.department ? { departmentLead: run.department.en } : {});
 
+  // the deps one run's team.dispatch is built with. A manager lends its waiting team its slot; the lead keeps its own (the Commander may talk
+  // to it) unless every slot is taken. A background worker outlives the run: no loan. A station with no departments gets its deps back as they were
+  function forTeam(run, slot, gate, deps) {
+    if (!active()) return deps;
+    const lendsSlot = wo => !(wo && wo.detachedConsent) && (!!run.department || (gate.max() > 0 && gate.active() >= gate.max()));
+    return Object.assign({}, deps, dispatchDeps(run), { lendsSlot, roster: () => run.department ? crewOf(run.department, deps.roster()) : deps.roster(),
+      runOnce: wo => {
+        if (wo && !wo.priority && run.priority) wo = Object.assign({}, wo, { priority: run.priority });   // a team works at the priority of the job it was given
+        return lendsSlot(wo) ? slot.whileWorkerRuns(() => deps.runOnce(wo)) : deps.runOnce(wo);
+      } });
+  }
+
   const TRUTH = ' Report only what the results prove: work nobody finished is unfinished, and money exists only when the Commander recorded it in the company books.';
   const nameOf = (roster, id) => String((roster.get(id) || {}).name || id);
   // the lead's crew list by department: managers with their ids, members by name (team.dispatch takes a name too)
@@ -206,14 +219,15 @@ function makeCompany(deps) {
      no department goes in its own "other" line, so the lines always add up to the total. */
   function report(o) {
     const days = [1, 7, 30].includes(Number(o.days)) ? Number(o.days) : 0, from = days ? now() - days * DAY_MS : 0;
-    const blank = d => ({ id: d ? d.id : '', runs: 0, done: 0, failed: 0, stopped: 0, spendUsd: 0, unpricedCharges: 0, planCharges: 0, lastRunAt: 0, money: {} });
+    const blank = d => ({ id: d ? d.id : '', runs: 0, finished: 0, waitingOnYou: 0, halted: 0, unfinished: 0, spendUsd: 0, unpricedCharges: 0, planCharges: 0, lastRunAt: 0, money: {} });
     const lines = new Map(departments.map(d => [d.id, blank(d)])), other = blank(null);
     const lineOf = d => (d && lines.get(d.id)) || other;
     for (const r of o.runs || []) {
       if (!r || r.internal || !(r.ts >= from)) continue;
       const l = lineOf(departmentOf(r.agentId));
       l.runs += 1; l.lastRunAt = Math.max(l.lastRunAt, r.ts);
-      l[r.reason === 'done' ? 'done' : r.reason === 'cancelled' ? 'stopped' : 'failed'] += 1;
+      const end = RunOutcome.ofRow(r).outcome;   // the run's own verdict, never its bare reason: an empty, cut short or refused run did not finish
+      l[end === 'succeeded' ? 'finished' : end === 'asked' ? 'waitingOnYou' : end === 'stopped' ? 'halted' : 'unfinished'] += 1;
     }
     for (const r of o.spend || []) {
       if (!r || !(r.ts >= from)) continue;
@@ -229,14 +243,14 @@ function makeCompany(deps) {
     }
     const all = [...lines.values(), other], total = blank(null);
     for (const l of all) {
-      for (const k of ['runs', 'done', 'failed', 'stopped', 'spendUsd', 'unpricedCharges', 'planCharges']) total[k] += l[k];
+      for (const k of ['runs', 'finished', 'waitingOnYou', 'halted', 'unfinished', 'spendUsd', 'unpricedCharges', 'planCharges']) total[k] += l[k];
       total.lastRunAt = Math.max(total.lastRunAt, l.lastRunAt);
       for (const [cur, m] of Object.entries(l.money)) { const t = total.money[cur] || (total.money[cur] = { revenue: 0, expense: 0 }); t.revenue += m.revenue; t.expense += m.expense; }
     }
     return { days, booksError, departments: [...lines.values()], other, total };
   }
 
-  return { active, departments: () => departments, departmentOf, setOrg, managerScope, crewOf, priorityOf, rankFor, dispatchDeps, leadBrief, managerBrief,
+  return { active, departments: () => departments, departmentOf, setOrg, managerScope, crewOf, priorityOf, rankFor, dispatchDeps, forTeam, leadBrief, managerBrief,
     startRun, endRun, live: () => [...live.values()], record, voidEntry, entries, booksError: () => booksError, report };
 }
 
