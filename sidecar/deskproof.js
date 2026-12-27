@@ -55,6 +55,8 @@ const ACTIONS = Object.freeze(['bypass-on', 'consent-always', 'consent-full', 'g
   'consent-session', 'routine-grants', 'telegram-owner-pair', 'project-bless', 'hook-allow', 'plugin-allow', 'execution-profile',
   // fix-sec2, review2 #1: an owner code for Discord, Slack, Matrix, Signal or an agent's own Telegram bot
   'channel-owner-pair',
+  // the company chart: who may delegate to whom (sidecar/company.js)
+  'company-org',
   // fix-sec2, review2 #4: a loop's check command (create, change, or try it now)
   'loop-check',
   // fix-sec2, review2 #7: a service key spent with nobody watching

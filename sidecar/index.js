@@ -1917,6 +1917,9 @@ function saveVoiceChat() {
 
 // admission gate: bounds how many distinct agents run paid loops concurrently (multi-agent fan-out guard).
 const concurrencyGate = makeConcurrencyGate({ max: MAX_CONCURRENT_AGENTS });
+const Company = require('./company.js');   // THE COMPANY: departments, manager delegation, the waiting line in front of the gate, and the books
+const admission = Company.makeAdmission(concurrencyGate);
+const company = Company.openCompany({ fs, path, dir: WORKSPACES, makeDomainStore, writeDurable: writeFileDurable, appendJsonlDurable, note: failNote, onIssue: reportDomainStoreIssue('company'), now: () => Date.now(), newId: () => crypto.randomUUID() });
 
 // run-history log (M-save P4): the OUTCOME of each finished run ({runId, agentId, reason, turns, tokens, usd,
 // title, ts}), append-only + fsync'd like the ledger and a sibling of the fs jail (the agent can't rewrite its
@@ -14494,6 +14497,7 @@ const agyCrew = AgyCrew.makeAgyCrew({ fs, path, workspaces: WORKSPACES, now: () 
 // made beside the table, never inside it: the table holds names only (test/save-conflicts-route evaluates it with stubs)
 const usageDays = require('./usage-days.js').makeUsageDays({ ledger, now: () => Date.now() });
 
+const companyRoutes = require('./routes/company.js').makeCompanyRoutes({ company, admission, gate: concurrencyGate, runTable, runStore, ledger, redact, readBody, deskGate, roster: () => agentRoster });
 const ROUTES = [
   { m: 'GET', qsplit: '/api/groups', h: handleGroups },
   { m: 'POST', exact: '/api/groups', h: handleGroups },
@@ -14653,6 +14657,7 @@ const ROUTES = [
   // back to it (sidecar/routing/linejobs.js). GETs are read-only; …/note records what the Commander changed because of a job.
   { m: 'GET', qsplit: '/api/line-jobs', h: handleLineJobsList },
   { m: ['GET', 'POST', 'DELETE'], rx: LINE_JOB_RX, h: handleLineJobId },
+  ...companyRoutes.routes,           // departments, live work, books and reports (sidecar/routes/company.js)
   { m: 'GET', exact: '/api/budget/status', h: handleBudgetStatus },
   { m: 'GET', exact: '/api/usage/providers', h: handleUsageProviders },
   { m: 'GET', qsplit: '/api/usage/days', h: usageDays.handle },   // read-only: the ledger folded per calendar day (SETTINGS > USAGE)
@@ -17826,6 +17831,8 @@ function deskWords(action, d) {
   if (action === 'crew-access') return o;
   const who = o.agentName ? '"' + o.agentName + '"' : 'this agent';
   switch (action) {
+    case 'company-org': return { title: 'StarNet — save the company chart', verb: 'Save the chart',
+      summary: 'Save ' + o.departments + ' departments holding ' + o.agents + ' agents?\n\nEach department manager may then hand work the lead gives it to its own department. Every approval you ask for today is still asked.' };
     case 'bypass-on': return { title: 'StarNet — turn on FULL ACCESS OVERRIDE', verb: 'Turn on FULL ACCESS OVERRIDE',
       summary: 'Turn on FULL ACCESS OVERRIDE for every agent?\n\nAgents can run commands, change files and use connected accounts without routine approvals, including on unattended jobs. Reach limits, credential protections and separate confirmations still apply. Turn it off in Settings › Permissions.' };
     case 'consent-full': return { title: 'StarNet — give Full Access', verb: 'Give Full Access',
@@ -22782,10 +22789,19 @@ async function runOnceCore(o) {
     refuse({ transient: true, message: 'This agent is being deleted and cannot start new work.', failureCode: 'agent_deleting' });
     return;
   }
-  if (!concurrencyGate.tryEnter(agentId)) {
+  // A company's delegated work waits for a slot in priority order instead of being refused; a chat, or a station with no departments, is admitted as before.
+  if (company.active() && o.delegatedBy) {
+    const got = await admission.enter(agentId, { rank: company.rankFor(agentId, o.priority), signal }), gone = got && !agentLifecycle.canStart(agentId);   // it may have been deleted while it waited
+    if (gone) admission.leave(agentId);
+    if (gone || !got) return refuse(gone ? { transient: true, message: 'This agent is being deleted and cannot start new work.', failureCode: 'agent_deleting' }
+      : { reason: 'cancelled', message: 'Stopped while it waited for a free place to work.', failureCode: 'cancelled' });
+  } else if (!concurrencyGate.tryEnter(agentId)) {
     refuse({ transient: true, message: 'Too many agents are working at once (limit ' + concurrencyGate.max() + '). Wait for one to finish, or raise STARNET_MAX_CONCURRENT_AGENTS.', failureCode: 'concurrency_limit' });
     return;
   }
+  const slot = Company.makeSlot(admission, agentId, signal);
+  o = Object.assign({}, o, { department: company.managerScope({ agentId, delegatedBy: o.delegatedBy, isTask }) });   // may this run hand work on? The host's facts decide, never the prompt
+  if (!internal && runId) company.startRun({ runId, agentId, delegatedBy: o.delegatedBy, task: redact(String(o.task || require('./observer.js').lastUserText(messages) || '')) });
   // did admission reserve managed credit? Declared OUTSIDE the try so it is in scope in the outer `finally`
   // leak-guard below — a `let` declared INSIDE a try block is NOT visible in that try's finally (referencing it
   // there throws a ReferenceError, which would swallow the return and skip concurrencyGate.leave → a hung run).
@@ -23335,13 +23351,20 @@ async function runOnceCore(o) {
   // team.dispatch (Stage 2 orchestrator): registered every run but only EXPOSED when an 'orchestrator' object is
   // in the room — conferred ONLY on the lead run (below), so a delegated worker can never re-delegate. It calls
   // THIS SAME runOnce per worker; the roster supplies each worker's composed identity (system prompt + model).
+  // a manager lends its waiting team its slot; the lead keeps its own (the Commander may talk to it) unless every slot is taken. A background worker outlives the run: no loan
+  const lendsSlot = (wo) => company.active() && !(wo && wo.detachedConsent) && (!!o.department || (concurrencyGate.max() > 0 && concurrencyGate.active() >= concurrencyGate.max()));
+  const runWorkerOnce = (callerCredential && o.keyInRequest === true && runKey)
+      ? (wo) => runOnce((wo && wo.key === runKey && wo.provider && normalizeProvider(wo.provider) === providerId) ? Object.assign({}, wo, { keyInRequest: true }) : wo)
+      : runOnce;
   makeOrchestrationTools({
     // F4: a worker that goes out on the lead's own key and provider (the lead's wire, a clone of the lead) keeps the lead's mark
     // that the key came in THIS /api/run body, so it runs where the lead runs; a worker on any other key or provider never has it
-    runOnce: (callerCredential && o.keyInRequest === true && runKey)
-      ? (wo) => runOnce((wo && wo.key === runKey && wo.provider && normalizeProvider(wo.provider) === providerId) ? Object.assign({}, wo, { keyInRequest: true }) : wo)
-      : runOnce,
-    roster: () => agentRoster, key: runKey, model, provider: providerId, baseUrl, reasoningEffort, subagents,
+    runOnce: (wo) => {
+      if (wo && !wo.priority && o.priority) wo = Object.assign({}, wo, { priority: o.priority });   // a team works at the priority of the job it was given
+      return lendsSlot(wo) ? slot.whileWorkerRuns(() => runWorkerOnce(wo)) : runWorkerOnce(wo);
+    },
+    ...company.dispatchDeps(o), lendsSlot, roster: () => o.department ? company.crewOf(o.department, agentRoster) : agentRoster,
+    key: runKey, model, provider: providerId, baseUrl, reasoningEffort, subagents,
     ...WorkerContinuation.deps(),   // a resumed background worker continues from its journal's checkpoint when the host proves that safe (default OFF)
     finalizeDispatchDelivery: (id, envelope) => dispatchDeliveryStore.finalizeDispatchDelivery(dispatchDeliveryDeps, id, envelope),
     runRecord: (id) => runView('orchestration', runStore.latest(id)),   // team.subagents {runId}: verify a foreground dispatch against run history (#57)
@@ -23798,7 +23821,7 @@ async function runOnceCore(o) {
   const projectionOrigin = { surface, floorless: !!o.floorless, ownerTrusted, trigger, cronJobId: o.cronJobId, isTask, station: o.station,
     workflowWeb: ProjectTools.workflowWebAllowed(o, capLine, isTask, trigger),
     extraObjects: o.extraObjects, unattendedGrants, enabledToolsets: o.enabledToolsets, groupTools: Array.isArray(o.groupTools) ? o.groupTools : undefined };
-  const projectionRole = { lead: !!o.lead, delegatedBy: o.delegatedBy || '' };
+  const projectionRole = { lead: !!o.lead, delegatedBy: o.delegatedBy || '', departmentLead: !!o.department };
   const projectionFacts = {
     registry, authority: userControlAuthority, connectorIds: connectors.ids(), disabledCaps: disabledCapsSet(), unrestrictedHost: unrestrictedHostNow(), fullPower: fullPowerNow() && !remoteMachineNow(),
     realDesktopAuthority, executionProfile, widgetScope, internalBriefTools, deferralOff,
@@ -25268,7 +25291,9 @@ async function runOnceCore(o) {
       + 'Preferred crew: ' + JSON.stringify(project.preferredAgents || []) + '. These are preferences, not restrictions; involve other existing station agents as useful without asking for permission just to involve them. '
       + 'Respect direct Commander steering on workers. Use concise task descriptions so the activity feed explains the actual work. Changing projects does not cancel this work.';
   }
-  if (crewless) {
+  if (o.department && resolved.tools.includes('team.dispatch')) {
+    teamNote = company.managerBrief(o.department, agentRoster);
+  } else if (crewless) {
     // ZERO-CREW DIET (see `crewless`): no team to list or coordinate — the recruit line, the pointer to the deferred
     // dispatch kit, the project workspace, and the crew-independent SPAWN / CREW CONFIGURATION (station pointers
     // included) / SESSIONS rules verbatim. The deferred names are also in [HARNESS]'s list.
@@ -25297,8 +25322,10 @@ async function runOnceCore(o) {
     let anyTrack = false;
     const stageTeam = lineStageTeam(observe, { lineId: capLine, agentId, dockId: o.dockId });   // #28: capLine, not workflowLine: a terminal routine is not line work
     teamNote += stageTeam.note;
+    const org = (company.active() && agentId === Company.CEO && !grantedRun && !stageTeam.note) ? company.leadBrief(agentRoster) : null;
+    if (org) teamNote += org.text;
     for (const [aid, ident] of agentRoster) {
-      if (aid === agentId || stageTeam.leaves(aid)) continue;
+      if (aid === agentId || stageTeam.leaves(aid) || (org && org.listed.has(aid))) continue;
       if (grantedRun) { lines.push('  - ' + aid); continue; }   // GHSA-2hpj NEW-1: a granted run lists its crew by id only
       const track = String((ident && ident.track) || '').trim();
       if (track) anyTrack = true;
@@ -26952,7 +26979,8 @@ async function runOnceCore(o) {
     if (runBrowser) { try { await runBrowser.releaseUploads(); } catch (e) { failNote('browser.upload.release', e); } }   // a staged upload copy outlives the run only while its page lives (upload-stage.js)
     if (runComputer?.close) { try { await runComputer.close(); } catch (_) { failNote('computer.run.close', 'Native run cleanup failed'); } }
     computerRuns.delete(runComputer);
-    concurrencyGate.leave(agentId);   // release the admission slot on EVERY exit (normal, early-return, or throw)
+    slot.release();   // release the admission slot on EVERY exit (normal, early-return, or throw)
+    if (runId) company.endRun(runId);
     workspaceLease.release(agentId, runId);   // free (or withdraw the queued wait for) this run's workspace lease — same guarantee
 
   }

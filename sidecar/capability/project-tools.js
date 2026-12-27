@@ -79,7 +79,7 @@ function directDomainWithheld(directDomain, name) {
    Power projects; what it loses is host REACH (paths, the terminal floor, screen/input), which realDesktopAuthority, the
    run authority and the path guard decide. Physical-desktop tools stay off here through realDesktopAuthority. */
 // the objects FULL POWER never sweeps in: the builder is the lead's to lend, the station reader a routine run's alone
-const NEVER_SWEPT = Object.freeze({ builder: true, stationreader: true });
+const NEVER_SWEPT = Object.freeze({ builder: true, stationreader: true, department: true });
 
 function fullPowerOf(facts) {
   return facts.fullPower === true || facts.unrestrictedHost === true;
@@ -140,6 +140,8 @@ function projectStation(agent, origin, role, facts) {
   /* FULL POWER is capability authority: every execution object family and every configured connector. The
      LEAD-ONLY orchestration invariant holds (a delegated worker gets the whole computer but not team.dispatch), and
      the BUILDER is never swept in: it is the lead's to lend. Nor is the STATION READER: it is a routine run's alone. */
+  // A DEPARTMENT MANAGER's run (the host decides it: company.js managerScope); never placed, never swept in by Full Access
+  if (role.departmentLead === true && !role.lead) add(stationWithObject(station, agentId, 'department'), 'department');
   if (unrestricted) {
     for (const objectType of Object.keys(CAP_REGISTRY)) {
       if (!NEVER_SWEPT[objectType] && (objectType !== 'orchestrator' || role.lead || ownerTrusted)) add(stationWithObject(station, agentId, objectType), 'full-power');

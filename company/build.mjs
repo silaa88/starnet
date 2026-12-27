@@ -1,46 +1,61 @@
 #!/usr/bin/env node
-/* Builds company/import-50.json, a file for SYSTEM > SETTINGS > IMPORT STATION, from company/departments.json.
-     node company/build.mjs                       check the 50 definitions and write the import file
-     node company/build.mjs my-station.json       also check them against an EXPORT STATION file: every existing agent
-                                                  is kept, no name or id collides, and the total is reported against 170
-   The import file carries a roster section only: no keys, permissions, budgets or connectors. */
-import { readFileSync, writeFileSync } from 'node:fs';
+/* Checks company/departments.json (20 departments, 170 agents) and writes the two files made from it:
+     company/import-170.json        for SYSTEM > SETTINGS > IMPORT STATION (a roster only)
+     frontend/app/companydata.js    what the COMPANY window sets the station up from
+   node company/build.mjs                       check and write
+   node company/build.mjs --check               check only: fails when a written file is out of date
+   node company/build.mjs my-station.json       also report, against an EXPORT STATION file, who is already aboard
+   Neither file carries keys, permissions, budgets or connectors. */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const AgentId = createRequire(import.meta.url)('../frontend/app/agentid.js');
-const EXISTING = 120, ADDED = 50, TOTAL = 170;
+const CEO = 'ATLAS', CEO_ID = 'agent', DEPARTMENTS = 20, TOTAL = 170, ROLE_MAX = 120;
 const here = f => new URL(f, import.meta.url);
 const fail = m => { console.error('FAIL ' + m); process.exitCode = 1; };
 
 const { departments } = JSON.parse(readFileSync(here('./departments.json'), 'utf8'));
-const roster = [];
+const roster = [], org = [];
 for (const d of departments) {
-  if (d.agents.length !== 10) fail(d.id + ' has ' + d.agents.length + ' agents, expected 10');
+  if (!d.en || !d.ar) fail(d.id + ' needs an English and an Arabic name');
+  if (d.manager === CEO) fail(d.id + ' is managed by the CEO: a department needs its own manager');
   if (!d.agents.some(a => a.name === d.manager)) fail(d.id + ' manager ' + d.manager + ' is not in the department');
-  for (const a of d.agents) {
-    const role = d.en + (a.name === d.manager ? ' (manager)' : '') + ': ' + a.en;
+  const agents = d.agents.map(a => {
+    const role = a.name === CEO ? a.en : d.en + (a.name === d.manager ? ' (manager)' : '') + ': ' + a.en;
     // the station keeps the first 120 characters of a role, so a longer one would be cut without a word
-    if (role.length > 120) fail(a.name + ' role is ' + role.length + ' characters, the limit is 120');
+    if (role.length > ROLE_MAX) fail(a.name + ' role is ' + role.length + ' characters, the limit is ' + ROLE_MAX);
     if (!a.ar) fail(a.name + ' has no Arabic description');
     if (AgentId.nameIssue(a.name)) fail(a.name + ' is not a valid agent name');
-    roster.push({ agentId: AgentId.slug(d.id + '-' + a.name), name: a.name, role });
-  }
+    const agentId = a.name === CEO ? CEO_ID : AgentId.slug(d.id + '-' + a.name);
+    roster.push({ agentId, name: a.name, role });
+    return { id: agentId, name: a.name, role, ar: a.ar };
+  });
+  org.push({ id: d.id, en: d.en, ar: d.ar, manager: agents.find(a => a.name === d.manager)?.id, agents });
 }
-if (roster.length !== ADDED) fail('expected ' + ADDED + ' agents, found ' + roster.length);
-if (new Set(roster.map(a => a.name)).size !== roster.length) fail('duplicate names');
+if (departments.length !== DEPARTMENTS) fail('expected ' + DEPARTMENTS + ' departments, found ' + departments.length);
+if (roster.length !== TOTAL) fail('expected ' + TOTAL + ' agents, found ' + roster.length);
+for (const k of ['name', 'agentId']) if (new Set(roster.map(a => a[k])).size !== roster.length) fail('duplicate ' + k);
+if (roster.filter(a => a.name === CEO).length !== 1) fail('expected one ' + CEO);
 
-if (process.argv[2]) {
-  const env = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  const crew = env.sections && env.sections.roster;
+const args = process.argv.slice(2), check = args.includes('--check'), station = args.find(a => a !== '--check');
+if (station) {
+  const crew = JSON.parse(readFileSync(station, 'utf8')).sections?.roster;
   if (!Array.isArray(crew)) fail('that file is not an EXPORT STATION file with a roster');
   else {
-    const names = new Map(crew.map(a => [AgentId.normalizeName(a.name || a.agentId), a])), ids = new Set(crew.map(a => a.agentId));
-    const clash = roster.filter(a => names.has(a.name) || ids.has(a.agentId)).map(a => a.name);
-    if (clash.length) fail('already on the station: ' + clash.join(', '));
-    if (crew.length !== EXISTING) fail('the station has ' + crew.length + ' agents, expected ' + EXISTING);
-    console.log('after import: ' + (crew.length + roster.length - clash.length) + ' agents (target ' + TOTAL + ')');
+    const names = new Set(crew.map(a => AgentId.normalizeName(a.name || a.agentId))), ids = new Set(crew.map(a => a.agentId));
+    const aboard = roster.filter(a => names.has(a.name) || ids.has(a.agentId));
+    console.log('already aboard: ' + aboard.length + '; to add: ' + (roster.length - aboard.length) + '; other agents kept: ' + (crew.length - aboard.length));
   }
 }
 if (!process.exitCode) {
-  writeFileSync(here('./import-50.json'), JSON.stringify({ starnetExport: 1, sections: { roster } }, null, 2) + '\n');
-  console.log('OK ' + roster.length + ' agents in ' + departments.length + ' departments -> company/import-50.json');
+  const files = {
+    './import-170.json': JSON.stringify({ starnetExport: 1, sections: { roster } }, null, 2) + '\n',
+    '../frontend/app/companydata.js': '/* GENERATED by company/build.mjs from company/departments.json. Edit that file, then run the script. */\n'
+      + "'use strict';\nconst CompanyData = " + JSON.stringify({ departments: org }, null, 1) + ';\n'
+      + "if (typeof module !== 'undefined' && module.exports) module.exports = CompanyData;\n"
+  };
+  for (const [f, text] of Object.entries(files)) {
+    if (!check) writeFileSync(here(f), text);
+    else if (!existsSync(here(f)) || readFileSync(here(f), 'utf8') !== text) fail(f + ' is out of date: run node company/build.mjs');
+  }
+  if (!process.exitCode) console.log('OK ' + roster.length + ' agents in ' + org.length + ' departments');
 }
