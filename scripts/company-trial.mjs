@@ -2,7 +2,7 @@
 /* The company's first paid trial, on a station that is already running and already holds the key (SETTINGS > AI & MODELS).
    It never sees, asks for or prints a key. Without --go it only checks that the trial is safe to start, and spends nothing.
 
-     STARNET_TRIAL_TOKEN=<station token> node scripts/company-trial.mjs --limit 5 [--url http://127.0.0.1:8787] [--model gpt-5.6-luna] [--go]
+     STARNET_TRIAL_TOKEN=<station token> node scripts/company-trial.mjs --limit 5 [--url http://127.0.0.1:8787] [--model gpt-6-luna] [--go]
 
    --limit is what the Commander approved, in US dollars. The trial refuses to start unless the station's own GLOBAL and PER RUN spending
    limits already stop it at or below that amount: the station enforces the money, this script only checks that it will. */
@@ -33,7 +33,7 @@ export const ORDER = 'This is a small trial of the company with a real model. Op
 
 async function main(argv) {
   const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
-  const url = String(opt('url', 'http://127.0.0.1:8787')).replace(/\/$/, ''), limit = Number(opt('limit', 0)), model = opt('model', 'gpt-5.6-luna'), provider = opt('provider', 'openai');
+  const url = String(opt('url', 'http://127.0.0.1:8787')).replace(/\/$/, ''), limit = Number(opt('limit', 0)), model = opt('model', 'gpt-6-luna'), provider = opt('provider', 'openai');
   if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url)) throw new Error('The trial only talks to a station on this machine.');
   const H = { 'x-starnet-token': process.env.STARNET_TRIAL_TOKEN || '', 'content-type': 'application/json', Origin: url };
   const get = async p => { const r = await fetch(url + p, { headers: H }); if (!r.ok) throw new Error(p + ' answered ' + r.status); return r.json(); };
