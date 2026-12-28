@@ -717,7 +717,7 @@ Object.assign((typeof window === 'undefined' ? require('./i18n-ar.js') : window)
   "show chat and slash debug state": "عرض حالة تصحيح المحادثة والأوامر",
   "show StarNet version information": "عرض إصدار StarNet",
   "Finish your open edit first. Your message is still here.": "أكمل التعديل المفتوح أولًا. رسالتك ما زالت هنا.",
-  "GLOBAL": "عالمي",
+  "GLOBAL": "عام",
   "CHINA": "الصين",
   "Drawing a picture": "جارٍ رسم صورة",
   "Picture from the agent": "صورة من الموظف",
