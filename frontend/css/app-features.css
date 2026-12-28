@@ -136,7 +136,7 @@ body:not(.no-flicker) #screen-game.active.flick-dip { animation: flick-dip 280ms
   position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 4;
   writing-mode: vertical-rl; text-orientation: mixed;
   font-family: inherit; font-size: 12px; letter-spacing: 2px; color: var(--ph);
-  background: rgba(5,3,1,.82); border: 1px solid var(--ph-dim); border-left: 0;
+  background: rgba(5,3,1,.82); border: 1px solid var(--ph-dim); border-inline-start: 0;
   border-radius: 0 5px 5px 0; padding: 10px 3px; cursor: pointer;
   text-shadow: 0 0 6px var(--ph-glow2);
   transition: color .12s, border-color .12s, box-shadow .12s;
@@ -1396,7 +1396,7 @@ body:not(.rows-inbox) #workstreams .ws-row.attn:not(.renaming):has(> .ws-agent-g
    the panel's hero band, so it is the one place in the log that carries a lit rail and a real meter.
    NOT a battle pass in the part that matters — nothing is locked, so there is no padlock, no tier
    number, and no unlock language; an upcoming node is simply not yet, and it says so. */
-.q-track { border: 1px solid var(--ph-dim); border-left: 2px solid var(--gold); border-radius: var(--r-sm);
+.q-track { border: 1px solid var(--ph-dim); border-inline-start: 2px solid var(--gold); border-radius: var(--r-sm);
   background: linear-gradient(180deg, rgba(var(--gold-rgb), .05), rgba(0,0,0,.34) 62%);
   box-shadow: var(--raise); padding: 12px 14px 13px; margin-bottom: 13px; }
 .q-track-head { display: flex; align-items: baseline; gap: 10px; }

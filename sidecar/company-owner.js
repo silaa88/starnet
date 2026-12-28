@@ -59,7 +59,7 @@ function ownerReport(o) {
     for (const x of t.outputs) if (inside(x.ts)) work.handedIn += 1;
     for (const r of t.reviews) if (inside(r.ts)) {
       const out = t.outputs.find(x => x.version === r.version), yes = r.verdict === 'accept'; work[yes ? 'accepted' : 'rejected'] += 1; if (out) lineOf(out.by)[yes ? 'accepted' : 'rejected'] += 1;
-      if (yes) work.done.push({ id: t.id, title: t.title, by: out ? out.by : '', reviewer: r.by, ts: r.ts, kind: out ? out.kind : '' }); else work.reasons.push({ id: t.id, title: t.title, reason: r.reason, by: r.by, ts: r.ts });
+      if (yes) work.done.push({ id: t.id, title: t.title, by: out ? out.by : '', reviewer: r.by, ts: r.ts, kind: out ? out.kind : '' }); else work.reasons.push({ id: t.id, title: t.title, why: r.why, by: r.by, ts: r.ts });
     }
   }
   for (const p of w.projects) for (const d of p.decisions) if (inside(d.ts)) work.decisions.push({ projectId: p.id, project: p.name, by: d.by, text: d.text, ts: d.ts });

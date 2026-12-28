@@ -155,7 +155,8 @@
     if (!moved) { if (Math.abs(e.clientX - downX) < 2) return; moved = true; lent = 0; tookWide = false; }
     // COMMS right edge is the window edge minus padding; its width is that edge minus the cursor x.
     // clientX/innerWidth and --chat-w are all visual px now, so there is nothing to convert.
-    pendingW = (window.innerWidth - e.clientX) - frame().pad;
+    // read from the right (rtl.js), COMMS is on the left and its width is the cursor's x
+    pendingW = ((typeof Rtl !== 'undefined' && Rtl.on()) ? e.clientX : window.innerWidth - e.clientX) - frame().pad;
     if (!moveRaf) moveRaf = requestAnimationFrame(flushMove);
     e.preventDefault();
   }

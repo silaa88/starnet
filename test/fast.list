@@ -7,6 +7,7 @@ test/company-owner.test.js
 test/company-floor.test.js
 test/company-window.test.js
 test/i18n.test.js
+test/rtl.test.js
 test/orbit.test.js
 test/orbit-gait.test.js
 test/overseer-recall.test.js

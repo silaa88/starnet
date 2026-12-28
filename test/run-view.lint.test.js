@@ -50,6 +50,7 @@ const TAGGED = [
 ];
 
 const ALLOWED = [
+  { file: 'sidecar/routes/company.js', anchor: 'spend: ledger.all(), runs: runStore.all()', reason: 'counts, outcomes and times per agent (company-owner.js): no words of a run leave it' },
   { file: 'sidecar/routes/company.js', anchor: 'runs: runStore.all(), spend: ledger.all()', reason: 'counts, outcomes and times per department (company.js report): no words of a run leave it' },
   { file: IDX, anchor: "runOf: id => runStore.latest(id), hash: text =>", reason: 'the transcript store\'s run lookup classifies rows (directive kind, internal flags) and proves a delivery hash; the rows themselves are filtered by the store\'s own predicate, and a hidden record would reclassify a visible row' },
   { file: IDX, anchor: "const rec = runStore.latest(id);\n    return !!rec && judge(rec);", reason: 'this IS the quote predicate: it reads the record\'s own quote stamp' },

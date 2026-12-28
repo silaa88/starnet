@@ -25,7 +25,7 @@
   color: var(--text);
   background: linear-gradient(180deg, var(--panel2), var(--panel));
   border: 1px solid var(--ph, #ffaa33);
-  border-left: 3px solid var(--ph, #ffaa33);
+  border-inline-start: 3px solid var(--ph, #ffaa33);
   border-radius: 8px;
   padding: 9px 11px 10px;
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 14px var(--ph-glow2, rgba(255, 170, 51, 0.12));

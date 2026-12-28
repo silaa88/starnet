@@ -4,7 +4,7 @@
    alone, and code that reads a label back is given the English through every property it can be read by. */
 const fs = require('fs'), path = require('path'), A = require('./_assert.js');
 const app = path.join(__dirname, '..', 'frontend', 'app'), src = fs.readFileSync(path.join(app, 'i18n.js'), 'utf8');
-const W = require('../frontend/app/i18n-ar.js'); require('../frontend/app/i18n-ar2.js');
+const W = require('../frontend/app/i18n-ar.js'); require('../frontend/app/i18n-ar2.js'); require('../frontend/app/i18n-ar3.js');
 global.App = { agents: () => [{ name: 'ATLAS' }, { name: 'NOVA' }] };
 const I = require('../frontend/app/i18n.js');
 
@@ -17,7 +17,7 @@ A.eq(words.filter(([, ar]) => typeof ar !== 'string' || !ar.trim()).map(x => x[0
 A.ok(!/\(\?<[=!]/.test(src) && !W.STARNET_AR_RULES.some(r => /\(\?<[=!]/.test(r[0])), 'no lookbehind: the oldest supported Safari cannot read it');
 for (const [re] of W.STARNET_AR_RULES) A.doesNotThrow ? A.doesNotThrow(() => new RegExp('^' + re + '$'), re) : new RegExp('^' + re + '$');
 
-A.ok(src.includes("'app/i18n-ar.js'") && src.includes("'app/i18n-ar2.js'"), 'both halves of the word list are loaded');
+A.ok(['', '2', '3'].every(n => src.includes("'app/i18n-ar" + n + ".js'")), 'every part of the word list is loaded');
 
 I._use(W.STARNET_AR, W.STARNET_AR_RULES);
 A.eq(I.tr('SETTINGS'), 'الإعدادات', 'a plain label');

@@ -77,6 +77,7 @@ const FACTORIES = [
   ['makeStationControlTools', r => req(r, 'sidecar/tools/builtin/station-control.js').makeStationControlTools({ station: {}, route: noop, surface: 'interactive' })],
   ['makeRoutineTools', r => req(r, 'sidecar/tools/builtin/routines.js').makeRoutineTools({ roster: () => ({}) })],
   ['makeLoopTools', r => req(r, 'sidecar/tools/builtin/loops.js').makeLoopTools({})],
+  ['makeCompanyWorkTool', r => req(r, 'sidecar/tools/builtin/company-work.js').makeCompanyWorkTool({ work: {}, run: {} })],
   ['makeCommsTools', r => req(r, 'sidecar/tools/builtin/comms.js').makeCommsTools({ listTargets: () => [], sendTo: noop })]
 ];
 

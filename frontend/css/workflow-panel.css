@@ -371,7 +371,7 @@ textarea.wf-io:focus { outline: none; border-color: var(--ph); box-shadow: var(-
    panel scale: a code block keeps its lines and its working ⧉ copy key (chat.js wires .wf-md .md-copy), a table scrolls in place */
 .wf-md .md-pre-wrap { display: block; position: relative; margin: .4em 0; }
 .wf-md .md-pre { display: block; margin: 0; padding: 6px 36px 6px 9px; white-space: pre; overflow-x: auto; font-family: inherit; color: var(--ph-bright);
-  background: rgba(var(--ph-rgb),.07); border: 1px solid var(--ph-faint); border-left: 2px solid var(--ph-dim); border-radius: 4px; }
+  background: rgba(var(--ph-rgb),.07); border: 1px solid var(--ph-faint); border-inline-start: 2px solid var(--ph-dim); border-radius: 4px; }
 .wf-md .md-copy { position: absolute; top: 4px; right: 5px; z-index: 1; border: 1px solid var(--ph-dim); background: var(--panel2); color: var(--ph-dim);
   font: inherit; font-size: 14px; line-height: 1; padding: 2px 5px; border-radius: 4px; cursor: pointer; opacity: .72; transition: opacity .12s, color .12s, border-color .12s; }
 .wf-md .md-copy:hover, .wf-md .md-copy:focus-visible { color: var(--ph-bright); border-color: var(--ph); opacity: 1; }
@@ -446,7 +446,7 @@ textarea.wf-io:focus { outline: none; border-color: var(--ph); box-shadow: var(-
 .lt-url { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .lt-code { font-family: 'VT323', monospace; font-size: 16px; color: var(--ph-bright); background: var(--wf-well); border: 1px solid var(--wf-edge); border-radius: 6px; box-shadow: var(--wf-well-shadow);
   padding: 1px 7px; overflow-wrap: anywhere; user-select: all; }
-.lt-reveal { margin: 8px 0 4px 1.15em; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-left: 3px solid var(--gold); border-radius: 0 9px 9px 0;
+.lt-reveal { margin: 8px 0 4px 1.15em; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-inline-start: 3px solid var(--gold); border-radius: 0 9px 9px 0;
   background: linear-gradient(90deg, rgba(var(--gold-rgb),.08), rgba(var(--gold-rgb),.025)); box-shadow: inset 0 1px 0 rgba(var(--gold-rgb),.12); display: grid; gap: 6px; }
 .lt-reveal .lt-key { font-size: 18px; color: var(--gold); }
 .lt-form .lb-field { margin-top: 6px; }
