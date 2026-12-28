@@ -2,6 +2,8 @@
    Product and service names stay as their owners write them. Same shape as i18n-ar.js, which loads first (i18n.js). */
 'use strict';
 Object.assign((typeof window === 'undefined' ? require('./i18n-ar.js') : window).STARNET_AR, {
+  "#s ago": "قبل # ث", "#m ago": "قبل # د", "#d ago": "قبل # ي", "#mo ago": "قبل # شهر", "just now": "الآن", "file": "ملف", "CHECK AUTOMATION": "افحص الأتمتة", "Check status": "افحص الحالة", "The services could not be read.": "تعذرت قراءة الخدمات.",
+  "OFFLINE · showing your last verified pass — points and streak refresh when the station reconnects.": "غير متصل · المعروض آخر حالة مؤكدة. تتحدث النقاط والأيام المتتالية عند عودة الاتصال.",
   "idle": "في الراحة", "IDLE": "في الراحة", "GO": "ابدأ", "community": "من المجتمع", "automatically": "تلقائيا", "PRESETS": "إعدادات جاهزة", "ACCOUNT REGION": "منطقة الحساب", "Local service": "خدمة محلية",
   "Past runs could not be read.": "تعذرت قراءة التشغيلات السابقة.", "Insights could not be read.": "تعذرت قراءة الملاحظات.",
   "Add a second agent · Your lead can delegate work to another agent.": "أضف موظفا ثانيا · يستطيع قائدك تفويض العمل إلى موظف آخر.",
@@ -69,3 +71,4 @@ Object.assign((typeof window === 'undefined' ? require('./i18n-ar.js') : window)
   "Hiring Screen": "فرز المتقدمين", "Itinerary Planning": "تخطيط رحلة", "Ledger Upkeep": "ضبط السجل المالي", "Meal Planning": "تخطيط الوجبات", "Pitch Deck": "عرض للمستثمرين", "Spec Drafting": "كتابة المواصفات", "Study Plan": "خطة دراسة", "Browser Operation": "تشغيل المتصفح", "Commitment Tracking": "متابعة الالتزامات", "File Curation": "ترتيب الملفات", "Health Record Prep": "تجهيز السجل الصحي", "Learn a Website Lookup": "تعلّم البحث في موقع", "PDF & Document Extraction": "استخراج من PDF والمستندات", "Relationship Log": "سجل العلاقات", "SOP Writing": "كتابة إجراءات العمل", "arXiv Research": "بحث في arXiv",
   "Contract Review": "مراجعة عقد", "Cost Audit": "مراجعة التكاليف", "Dataset Harvest": "جمع بيانات", "Digest Composer": "إعداد ملخص دوري", "Domain Intelligence": "معلومات النطاقات", "Exposure Reduction": "تقليل الظهور", "Feed Watch": "مراقبة الخلاصات", "Lead Scouting": "البحث عن عملاء", "Opportunity Scan": "مسح الفرص", "OSINT Public Records": "سجلات عامة مفتوحة", "Price Watch": "مراقبة الأسعار", "Research Paper Writing": "كتابة ورقة بحثية", "Source Triangulation": "مقارنة المصادر", "Web Research": "بحث في الويب", "Work Splitting": "تقسيم العمل", "Announcement Kit": "حزمة إعلان", "Application Tailoring": "تخصيص الطلبات", "Short-Form Script": "نص فيديو قصير", "Translation Pass": "مراجعة ترجمة", "Voice Match": "مطابقة الأسلوب"
 });
+(typeof window === 'undefined' ? require('./i18n-ar.js') : window).STARNET_AR_RULES.push(['(file) · ([\\d.]+ [KMG]?B) · (\\d+(?:s|m|h|d|mo) ago)', '$1 · $2 · $3']);
