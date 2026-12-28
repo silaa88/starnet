@@ -212,6 +212,7 @@ put('neutral', 'outputs, quests and widgets: the owner\'s own deliverables and d
   ex('/api/quests/report'), ex('/api/quests/refresh/run'), ex('/api/quests/refresh/northstar'), ex('/api/quests/refresh/goal'), ex('/api/widgets/configure'),
   ex('/api/widgets/request')]);
 put('desk', 'the company chart says which managers may delegate, so a changed structure is confirmed; a name or a priority is not', [ex('/api/company/org')]);
+put('desk', 'company work: approving a request that names an outward tool lets one call through, so it is confirmed; projects, tasks, reviews and notes are not', [ex('/api/company/work')]);
 put('neutral', 'the company books: money entries the Commander types; nothing is spent, no agent gains anything', [ex('/api/company/books'), ex('/api/company/books/void')]);
 put('neutral', '3D props in the room', [ex('/api/userprops/generate'), ex('/api/userprops/preview'), ex('/api/userprops/scale'),
   ex('/api/userprops/side')]);

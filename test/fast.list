@@ -2,6 +2,7 @@
 test/schema.test.js
 test/overseer.test.js
 test/company.test.js
+test/company-work.test.js
 test/company-floor.test.js
 test/company-window.test.js
 test/i18n.test.js

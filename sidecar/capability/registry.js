@@ -357,6 +357,11 @@
     department: [
       { capId: 'orchestrator', tool: 'team.dispatch', scope: 'execute', requiresConsent: true, network: true }
     ],
+    /* THE COMPANY'S WORK (sidecar/company-work.js): conferred on a run of an agent that is on the company's chart, by the host. It changes
+       nothing outside the station, so it does not ask; what needs the Commander is recorded as a request there. */
+    company: [
+      { capId: 'companywork', tool: 'company.work', scope: 'write', requiresConsent: false, network: false }
+    ],
     /* STATION READER (GH #204, Andrew's ruling 2026-11-30): the orchestrator's five station READS, conferred on a routine-
        triggered run (sidecar/station-reader.js readerConferred), which is never a lead and so never holds the orchestrator.
        A scheduled watch reads the task board, the station status, the routines, the sessions and the loops; it delegates,

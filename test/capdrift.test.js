@@ -43,10 +43,11 @@ for (const propId of Object.keys(MAP)) {
    builder: LENT by the lead to one dispatched worker for one job (team.dispatch builder:true), never placed.
    stationreader: conferred on a routine-triggered run (sidecar/station-reader.js, GH #204), never placed.
    department: conferred on a department manager's run, by the company chart (sidecar/company.js managerScope), never placed.
+   company: conferred on a run of an agent that is on the company's chart (sidecar/company-work.js), never placed.
    (jukebox is now a placeable grant via CAP_PROP_MAP — a placed JUKEBOX projects the spotify tools,
    inert until Spotify is connected in TOOLSETS — so it is reachable, not a conferral.)
    Anything else unreachable = a grant family no station can ever earn = dead registry weight. */
-const CONFERRED = ['orchestrator', 'builder', 'stationreader', 'department'];
+const CONFERRED = ['orchestrator', 'builder', 'stationreader', 'department', 'company'];
 const reachable = new Set(Object.values(MAP));
 for (const t of REG_TYPES) {
   A.ok(reachable.has(t) || CONFERRED.includes(t),

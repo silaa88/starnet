@@ -57,6 +57,8 @@ const ACTIONS = Object.freeze(['bypass-on', 'consent-always', 'consent-full', 'g
   'channel-owner-pair',
   // the company chart: who may delegate to whom (sidecar/company.js)
   'company-org',
+  // approving a request that names an outward tool lets an agent on Full Access make that one call (company-work.js outward)
+  'company-approve',
   // fix-sec2, review2 #4: a loop's check command (create, change, or try it now)
   'loop-check',
   // fix-sec2, review2 #7: a service key spent with nobody watching

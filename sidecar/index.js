@@ -14497,7 +14497,8 @@ const agyCrew = AgyCrew.makeAgyCrew({ fs, path, workspaces: WORKSPACES, now: () 
 // made beside the table, never inside it: the table holds names only (test/save-conflicts-route evaluates it with stubs)
 const usageDays = require('./usage-days.js').makeUsageDays({ ledger, now: () => Date.now() });
 
-const companyRoutes = require('./routes/company.js').makeCompanyRoutes({ company, admission, gate: concurrencyGate, runTable, runStore, ledger, redact, readBody, deskGate, roster: () => agentRoster });
+const companyWork = require('./company-work.js').openWork({ fs, path, dir: WORKSPACES, makeDomainStore, writeDurable: writeFileDurable, onIssue: reportDomainStoreIssue('company-work'), now: () => Date.now(), company, ledger: () => ledger.all() });   // projects, tasks, approvals and shared memory
+const companyRoutes = require('./routes/company.js').makeCompanyRoutes({ company, work: companyWork, admission, gate: concurrencyGate, runTable, runStore, ledger, redact, readBody, deskGate, roster: () => agentRoster });
 const ROUTES = [
   { m: 'GET', qsplit: '/api/groups', h: handleGroups },
   { m: 'POST', exact: '/api/groups', h: handleGroups },
@@ -17831,6 +17832,8 @@ function deskWords(action, d) {
   if (action === 'crew-access') return o;
   const who = o.agentName ? '"' + o.agentName + '"' : 'this agent';
   switch (action) {
+    case 'company-approve': return { title: 'StarNet — approve a request', verb: 'Approve once',
+      summary: 'Let ' + o.by + ' use ' + o.tool + ' once?\n\n' + o.title + '\n' + o.detail };
     case 'company-org': return { title: 'StarNet — save the company chart', verb: 'Save the chart',
       summary: 'Save ' + o.departments + ' departments holding ' + o.agents + ' agents?\n\nEach department manager may then hand work the lead gives it to its own department. Every approval you ask for today is still asked.' };
     case 'bypass-on': return { title: 'StarNet — turn on FULL ACCESS OVERRIDE', verb: 'Turn on FULL ACCESS OVERRIDE',
@@ -23298,6 +23301,8 @@ async function runOnceCore(o) {
   // recipe.read (cost audit W3.9c): the same per-run recipe list, for a run whose wire has no skill.view. Registered like
   // every tool; only the projection offers it, and only while STARNET_PREFIX_RECIPES is on.
   makeRecipeReadTool({ find: name => skillsCatalog.find(runRecipes, name), view: skillsCatalog.viewText }).register(registry);
+  require('./tools/builtin/company-work.js').makeCompanyWorkTool({ work: companyWork, run: { agentId, runId, projectRoot: o.projectRoot || '' }, guest: hostPowerWithheld,
+    taint: () => execution.taintedBy() || (typeof o.connectorAuthority?.taintedBy === 'function' && o.connectorAuthority.taintedBy()) || '' }).register(registry);   // company_work, exposed only to an agent on the chart
   Todo.makeTodoTool({ store: notebookStore }).register(registry);   // in-session task plan — shares the notebook's per-agent kv store ('todo:'+agentId)
   DeliverableTool.makeDeliverableTool({ notes: deliverableNotes }).register(registry);   // deliverable_note — the agent's OWN name for what it made; drained by runOnce at run end
   makeToolSearchTool({ registry }).register(registry);   // tool.search — finds a GRANTED but unadvertised tool (CAP_REGISTRY `deferred: true`) and reveals it for the rest of the run; rides the computer object so no surface is stranded
@@ -23352,7 +23357,7 @@ async function runOnceCore(o) {
   // in the room — conferred ONLY on the lead run (below), so a delegated worker can never re-delegate. It calls
   // THIS SAME runOnce per worker; the roster supplies each worker's composed identity (system prompt + model).
   makeOrchestrationTools({
-    inCompany: deps => company.forTeam(o, slot, concurrencyGate, deps),   // a company's own crew list, priorities and slot loan; unchanged on any other station
+    inCompany: deps => companyWork.forTeam({ taskId: o.taskId, startedTask: () => companyWork.startedBy(runId) }, company.forTeam(o, slot, concurrencyGate, deps)),   // a company's own crew list, priorities and slot loan; unchanged on any other station
     // F4: a worker that goes out on the lead's own key and provider (the lead's wire, a clone of the lead) keeps the lead's mark
     // that the key came in THIS /api/run body, so it runs where the lead runs; a worker on any other key or provider never has it
     runOnce: (callerCredential && o.keyInRequest === true && runKey)
@@ -23815,7 +23820,7 @@ async function runOnceCore(o) {
   const projectionOrigin = { surface, floorless: !!o.floorless, ownerTrusted, trigger, cronJobId: o.cronJobId, isTask, station: o.station,
     workflowWeb: ProjectTools.workflowWebAllowed(o, capLine, isTask, trigger),
     extraObjects: o.extraObjects, unattendedGrants, enabledToolsets: o.enabledToolsets, groupTools: Array.isArray(o.groupTools) ? o.groupTools : undefined };
-  const projectionRole = { lead: !!o.lead, delegatedBy: o.delegatedBy || '', departmentLead: !!o.department };
+  const projectionRole = { lead: !!o.lead, delegatedBy: o.delegatedBy || '', departmentLead: !!o.department, company: !internal && company.active() && (agentId === Company.CEO || !!company.departmentOf(agentId)) };
   const projectionFacts = {
     registry, authority: userControlAuthority, connectorIds: connectors.ids(), disabledCaps: disabledCapsSet(), unrestrictedHost: unrestrictedHostNow(), fullPower: fullPowerNow() && !remoteMachineNow(),
     realDesktopAuthority, executionProfile, widgetScope, internalBriefTools, deferralOff,
@@ -24780,6 +24785,9 @@ async function runOnceCore(o) {
           + 'finish what you can and report the withheld step plainly.'
       };
     }
+    // the company's outward calls on Full Access, and money, bank details and signatures on any setting (company-work.js outward)
+    const ownerOnly = companyWork.outward({ agentId, runId, tool: liveTool, args: c.args, bypass: stationBypassNow() || agentFullAccessNow() || connectorFullAccess });
+    if (ownerOnly) return { ok: false, isError: true, summary: 'needs the Commander', content: ownerOnly };
     const internalBriefControl = internalBriefTools.indexOf(c.name) >= 0;
     const budgetStop = toolBudgetStopFor(c);
     if (budgetStop) return budgetStop;
@@ -25368,6 +25376,10 @@ async function runOnceCore(o) {
       + 'for station.map (see it), station.plan (plan on a copy) and station.build (build a plan; per your lead\'s approval setting). '
       + 'Claim only what station.build reports. Recruiting new crew, binding connector portals or plugin terminals, making new props, '
       + 'and testing or starting lines stay with ' + lender + ': name what is needed in your result instead.';
+  }
+  if (resolved.tools.includes('company.work')) {
+    if (resolved.tools.includes('team.dispatch')) teamNote += companyWork.HOWTO;
+    teamNote += companyWork.brief(agentId, o.taskId);
   }
   // INSTALLED SKILLS (bundled recipe library): inject the bodies of the recipes the Commander ENABLED whose
   // required objects are actually on THIS agent's floor (object = capability — the same gate the tools use). Empty
@@ -26943,7 +26955,7 @@ async function runOnceCore(o) {
     result.taintedBy = execution.taintedBy() || (typeof o.connectorAuthority?.taintedBy === 'function' ? o.connectorAuthority.taintedBy() : null) || null;
     // TYPED OUTCOMES ON THE RETURN (line-job-runner, additive): the lead's ONE outcome, so a caller settles a run from the value it is
     // handed (routing/line-runner.js hopVerdict) — a Task Brief question returns reason 'done' while its end says 'clarifying'
-    { const lo = leadOutcome(); result.outcome = lo.outcome; if (result.failureCode == null && lo.failureCode) result.failureCode = lo.failureCode; result.clarifying = taskQuestionAsked === true; }
+    { const lo = leadOutcome(); result.outcome = lo.outcome; if (result.failureCode == null && lo.failureCode) result.failureCode = lo.failureCode; result.clarifying = taskQuestionAsked === true; if (runId) companyWork.outcome(runId, lo.outcome); }
   }
   return result;
 
@@ -26975,7 +26987,7 @@ async function runOnceCore(o) {
     if (runComputer?.close) { try { await runComputer.close(); } catch (_) { failNote('computer.run.close', 'Native run cleanup failed'); } }
     computerRuns.delete(runComputer);
     slot.release();   // release the admission slot on EVERY exit (normal, early-return, or throw)
-    if (runId) company.endRun(runId);
+    if (runId) { company.endRun(runId); try { companyWork.endRun(runId); } catch (e) { failNote('company.work.end', e); } }
     workspaceLease.release(agentId, runId);   // free (or withdraw the queued wait for) this run's workspace lease — same guarantee
 
   }
