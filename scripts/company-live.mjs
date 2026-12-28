@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import net from 'node:net';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -112,9 +113,10 @@ export function costs(ledger, departmentOf, since = 0) {
 }
 
 /* ---- the station of the trial ---- */
+const freePort = () => new Promise((done, bad) => { const s = net.createServer().once('error', bad).listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); }); });
 async function station(o, name) {
   const ws = copy(o, name);
-  const token = crypto.randomBytes(24).toString('hex'), port = 9500 + crypto.randomInt(400), url = 'http://127.0.0.1:' + port;
+  const token = crypto.randomBytes(24).toString('hex'), port = await freePort(), url = 'http://127.0.0.1:' + port;
   const env = { PATH: process.env.PATH, HOME: path.join(o.dir, 'home'), STARNET_PORT: String(port), SKYNET_WORKSPACES: ws, SKYNET_API_TOKEN: token, STARNET_REMOTE_RELAY: 'off', STARNET_NO_CLI_LINK: '1', STARNET_WEB_READER: '0',
     STARNET_DESK_CODE_TO_LOG: '1', SKYNET_DEFAULT_PROVIDER: 'openai', SKYNET_DEFAULT_MODEL: o.model, OPENAI_API_KEY: process.env.OPENAI_API_KEY || (o.proxy ? 'sk-added-by-the-network' : '') };
   if (!env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY is not set for this trial.');
