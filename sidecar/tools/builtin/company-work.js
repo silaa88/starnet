@@ -35,7 +35,7 @@ function makeCompanyWorkTool(deps) {
     const t = work.viewTask(t0), o = t.outputs[t.outputs.length - 1];
     return read([lineOf(t), 'Accepted when: ' + t.criteria, t.detail && 'Detail: ' + t.detail,
       o && 'Output version ' + o.version + ' by ' + o.by + ': ' + (o.kind === 'file' ? 'file ' + o.path + ' in ' + (o.root || o.by + '\'s workspace') + ' (' + o.bytes + ' bytes, sha256 ' + o.sha256.slice(0, 12) + '…)' + (o.summary ? ' — ' + o.summary : '') : o.text),
-      ...t.reviews.slice(-5).map(r => 'Review of version ' + r.version + ' by ' + r.by + ': ' + r.verdict + ' — ' + r.reason)].filter(Boolean).join('\n'), parts(t), t.id);
+      ...t.reviews.slice(-5).map(r => 'Review of version ' + r.version + ' by ' + r.by + ': ' + r.verdict + ' — ' + r.why)].filter(Boolean).join('\n'), parts(t), t.id);
   }
   const said = (r, what) => r.ok ? { content: what(r), summary: 'saved' } : { content: 'Not done: ' + r.error + '.', isError: true, summary: 'refused' };
 

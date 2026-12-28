@@ -223,7 +223,7 @@ function makeWork(deps) {
     if (accept && out.kind === 'file') { const f = fileFacts(out.by, out.path, out.root || ''); if (!f || f.sha256 !== out.sha256) return bad('the file ' + (f ? 'changed after it was handed in' : 'is gone') + ': it must be handed in again'); }
     return change(d => {
       const t = byId(d.tasks, t0.id);
-      t.reviews = t.reviews.concat([{ by: who, verdict: raw.verdict, reason, version: out.version, ts: now() }]).slice(-MAX.outputs);
+      t.reviews = t.reviews.concat([{ by: who, verdict: raw.verdict, why: reason, version: out.version, ts: now() }]).slice(-MAX.outputs);
       t.status = accept ? 'done' : 'todo'; if (accept) t.doneAt = now(); stamp(t, who, accept ? 'accepted' : 'rejected', reason);
       return { ok: true, task: t };
     });
@@ -338,7 +338,7 @@ function makeWork(deps) {
     if (t && !t.taintedBy) {
       out.push('YOUR TASK ' + t.id + ': ' + t.title, 'Project ' + p.id + ' ' + p.name + ' — goal: ' + p.goal, 'Accepted when: ' + t.criteria);
       if (t.due) out.push('Due ' + t.due + '.');
-      const last = t.reviews[t.reviews.length - 1]; if (last && last.verdict === 'reject') out.push('Version ' + last.version + ' was rejected: ' + last.reason);
+      const last = t.reviews[t.reviews.length - 1]; if (last && last.verdict === 'reject') out.push('Version ' + last.version + ' was rejected: ' + last.why);
       const dec = p.decisions.filter(x => !x.taintedBy).slice(-5); if (dec.length) out.push('Decisions: ' + dec.map(x => x.text).join(' | '));
       out.push('When the result exists, hand it in with company_work action:submit id:"' + t.id + '" (path of the saved file, or text). A task nobody handed in is not done, whatever your answer says.');
     }

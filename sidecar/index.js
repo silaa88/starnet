@@ -14498,7 +14498,7 @@ const agyCrew = AgyCrew.makeAgyCrew({ fs, path, workspaces: WORKSPACES, now: () 
 const usageDays = require('./usage-days.js').makeUsageDays({ ledger, now: () => Date.now() });
 
 const companyWork = require('./company-work.js').openWork({ fs, path, dir: WORKSPACES, makeDomainStore, writeDurable: writeFileDurable, onIssue: reportDomainStoreIssue('company-work'), now: () => Date.now(), company, ledger: () => ledger.all() });   // projects, tasks, approvals and shared memory
-const companyRoutes = require('./routes/company.js').makeCompanyRoutes({ company, work: companyWork, admission, gate: concurrencyGate, runTable, runStore, ledger, redact, readBody, deskGate, roster: () => agentRoster });
+const companyRoutes = require('./routes/company.js').makeCompanyRoutes({ company, work: companyWork, admission, gate: concurrencyGate, runTable, runStore, ledger, redact, readBody, deskGate, roster: () => agentRoster, now: () => Date.now() });
 const ROUTES = [
   { m: 'GET', qsplit: '/api/groups', h: handleGroups },
   { m: 'POST', exact: '/api/groups', h: handleGroups },
@@ -22803,7 +22803,8 @@ async function runOnceCore(o) {
     return;
   }
   const slot = Company.makeSlot(admission, agentId, signal);
-  o = Object.assign({}, o, { department: company.managerScope({ agentId, delegatedBy: o.delegatedBy, isTask }) });   // may this run hand work on? The host's facts decide, never the prompt
+  o = Object.assign({}, o, { department: company.managerScope({ agentId, delegatedBy: o.delegatedBy, isTask }),
+    companyAgent: !internal && company.active() && (agentId === Company.CEO || !!company.departmentOf(agentId)) });   // may this run hand work on? The host's facts decide, never the prompt
   if (!internal && runId) company.startRun({ runId, agentId, delegatedBy: o.delegatedBy, task: redact(String(o.task || require('./observer.js').lastUserText(messages) || '')) });
   // did admission reserve managed credit? Declared OUTSIDE the try so it is in scope in the outer `finally`
   // leak-guard below — a `let` declared INSIDE a try block is NOT visible in that try's finally (referencing it
@@ -23302,7 +23303,7 @@ async function runOnceCore(o) {
   // every tool; only the projection offers it, and only while STARNET_PREFIX_RECIPES is on.
   makeRecipeReadTool({ find: name => skillsCatalog.find(runRecipes, name), view: skillsCatalog.viewText }).register(registry);
   require('./tools/builtin/company-work.js').makeCompanyWorkTool({ work: companyWork, run: { agentId, runId, projectRoot: o.projectRoot || '' }, guest: hostPowerWithheld,
-    taint: () => execution.taintedBy() || (typeof o.connectorAuthority?.taintedBy === 'function' && o.connectorAuthority.taintedBy()) || '' }).register(registry);   // company_work, exposed only to an agent on the chart
+    taint: () => execution.rowTaint() || (typeof o.connectorAuthority?.taintedBy === 'function' && o.connectorAuthority.taintedBy()) || '' }).register(registry);   // company_work, exposed only to an agent on the chart
   Todo.makeTodoTool({ store: notebookStore }).register(registry);   // in-session task plan — shares the notebook's per-agent kv store ('todo:'+agentId)
   DeliverableTool.makeDeliverableTool({ notes: deliverableNotes }).register(registry);   // deliverable_note — the agent's OWN name for what it made; drained by runOnce at run end
   makeToolSearchTool({ registry }).register(registry);   // tool.search — finds a GRANTED but unadvertised tool (CAP_REGISTRY `deferred: true`) and reveals it for the rest of the run; rides the computer object so no surface is stranded
@@ -23820,7 +23821,7 @@ async function runOnceCore(o) {
   const projectionOrigin = { surface, floorless: !!o.floorless, ownerTrusted, trigger, cronJobId: o.cronJobId, isTask, station: o.station,
     workflowWeb: ProjectTools.workflowWebAllowed(o, capLine, isTask, trigger),
     extraObjects: o.extraObjects, unattendedGrants, enabledToolsets: o.enabledToolsets, groupTools: Array.isArray(o.groupTools) ? o.groupTools : undefined };
-  const projectionRole = { lead: !!o.lead, delegatedBy: o.delegatedBy || '', departmentLead: !!o.department, company: !internal && company.active() && (agentId === Company.CEO || !!company.departmentOf(agentId)) };
+  const projectionRole = { lead: !!o.lead, delegatedBy: o.delegatedBy || '', departmentLead: !!o.department, company: !!o.companyAgent };
   const projectionFacts = {
     registry, authority: userControlAuthority, connectorIds: connectors.ids(), disabledCaps: disabledCapsSet(), unrestrictedHost: unrestrictedHostNow(), fullPower: fullPowerNow() && !remoteMachineNow(),
     realDesktopAuthority, executionProfile, widgetScope, internalBriefTools, deferralOff,
@@ -24787,7 +24788,7 @@ async function runOnceCore(o) {
     }
     // the company's outward calls on Full Access, and money, bank details and signatures on any setting (company-work.js outward)
     const ownerOnly = companyWork.outward({ agentId, runId, tool: liveTool, args: c.args, bypass: stationBypassNow() || agentFullAccessNow() || connectorFullAccess });
-    if (ownerOnly) return { ok: false, isError: true, summary: 'needs the Commander', content: ownerOnly };
+    if (ownerOnly) return { ok: false, isError: true, summary: 'withheld', content: ownerOnly };
     const internalBriefControl = internalBriefTools.indexOf(c.name) >= 0;
     const budgetStop = toolBudgetStopFor(c);
     if (budgetStop) return budgetStop;

@@ -132,6 +132,7 @@ const STORES = [
   ['CRON_FILE', 'exempt', 'cron-jobs', 'Q4: routines the Commander created are kept - a routine is the Commander\'s own configuration, not a memory of a session'],
   ['armedSwitch', 'exempt', '', 'the arm switch of those routines (a flag and a time)'],
   ['cronHaltSwitch', 'exempt', '', 'the halt switch of those routines (a flag and a time)'],
+  ['company-work.js', 'exempt', '', 'projects, tasks, approvals and the notes a department shares - company records the Commander reviews and retires by hand; none is learned from a session'],
   ['company.js', 'exempt', '', 'the company chart and the revenue and expenses the Commander typed in - configuration and records, never derived from a session'],
   ['LOOPS_FILE', 'exempt', '', 'Q4: loops the Commander created are kept, like routines - configuration, not a memory'],
   ['loopsHaltSwitch', 'exempt', '', 'the halt switch of those loops (a flag and a time)'],

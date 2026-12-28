@@ -5,7 +5,7 @@ const { ownerReport, span } = require('../sidecar/company-owner.js');
 const now = new Date(2026, 5, 17, 12).getTime(), at = (d, h) => new Date(2026, 5, d, h || 9).getTime();   // Wednesday 17 June 2026
 A.eq([span('week', '2026-06-17').fromDay, span('week', '2026-06-17').toDay, span('month', '2026-02-10').toDay, span('year', '2026-06-17').next].join(), '2026-06-15,2026-06-21,2026-02-28,2027-01-01', 'calendar periods');
 const work = () => ({ projects: [{ id: 'P1', name: 'Shop', status: 'active', late: true, decisions: [{ ts: at(16), by: 'agent', text: 'one page' }] }], targetAed: 0, notes: [], expected: [{ milli: 9e6, currency: 'AED', date: '2026-06-01' }], approvals: [{ status: 'waiting' }, { status: 'approved' }],
-  tasks: [{ id: 'T2', projectId: 'P1', title: 'Draw', assignee: 'ann', status: 'done', late: false, waitsFor: [], tries: 1, createdAt: at(1), outputs: [{ version: 1, by: 'ann', ts: at(16), kind: 'file' }, { version: 2, by: 'ann', ts: at(17), kind: 'file' }], reviews: [{ version: 1, verdict: 'reject', reason: 'no colour', by: 'boss', ts: at(16) }, { version: 2, verdict: 'accept', reason: 'ok', by: 'boss', ts: at(17) }] },
+  tasks: [{ id: 'T2', projectId: 'P1', title: 'Draw', assignee: 'ann', status: 'done', late: false, waitsFor: [], tries: 1, createdAt: at(1), outputs: [{ version: 1, by: 'ann', ts: at(16), kind: 'file' }, { version: 2, by: 'ann', ts: at(17), kind: 'file' }], reviews: [{ version: 1, verdict: 'reject', why: 'no colour', by: 'boss', ts: at(16) }, { version: 2, verdict: 'accept', why: 'ok', by: 'boss', ts: at(17) }] },
     { id: 'T3', projectId: 'P1', title: 'Tell', assignee: 'ann', status: 'review', late: true, waitsFor: [], tries: 1, createdAt: at(17), outputs: [], reviews: [] }] });
 const run = (agentId, d, reason, extra) => Object.assign({ runId: agentId + d, agentId, ts: at(d), reason, outcome: reason === 'done' ? 'succeeded' : 'failed' }, extra);
 const base = { now, departments: [{ id: 'build', members: ['boss', 'ann'] }], departmentOf: id => id === 'ann' ? { id: 'build' } : null, roster: [{ id: 'ann', name: 'ANN' }, { id: 'idle', name: 'IDLE' }],
@@ -23,7 +23,7 @@ A.eq([ann.runs, ann.finished, ann.unfinished, ann.accepted, ann.rejected, ann.sp
 A.eq(idle.runs + idle.lastRunAt, 0, 'an agent that never ran shows nothing');
 A.eq(d.others.runs, 1, 'a run of an agent that is gone is still counted'); A.eq(d.spend.unpriced + ' ' + d.spend.usd, '1 0.5', 'an unknown cost is counted as unknown');
 A.eq([d.attention.approvals, d.attention.reviews, d.attention.late, d.attention.lateProjects, d.attention.readOutside].join(), '1,1,1,1,1', 'what needs the owner'); A.eq(d.jams[0].id + d.jams[0].review, 'build1', 'where work piles up');
-const wk = get('week'); A.eq([wk.work.handedIn, wk.work.accepted, wk.work.rejected, wk.work.reasons[0].reason, wk.work.decisions.length].join(), '2,1,1,no colour,1', 'the week\'s work, its reasons and decisions');
+const wk = get('week'); A.eq([wk.work.handedIn, wk.work.accepted, wk.work.rejected, wk.work.reasons[0].why, wk.work.decisions.length].join(), '2,1,1,no colour,1', 'the week\'s work, its reasons and decisions');
 const full = { runs: Array.from({ length: 10000 }, (_, i) => run('ann', 10 + i % 7, 'done')) };
 A.ok(!m.partial && get('month', full).partial && !get('day', full).partial, 'only a full history that starts inside the period makes it incomplete'); A.eq(get('nope', { date: '2026-13-45' }).period + get('day', { date: 'x' }).date, 'month2026-06-17', 'bad input falls back to this month and today');
 A.report('company-owner');

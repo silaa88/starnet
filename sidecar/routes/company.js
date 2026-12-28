@@ -11,7 +11,7 @@
 'use strict';
 
 function makeCompanyRoutes(deps) {
-  const { company, work, admission, gate, runTable, runStore, ledger, redact, readBody, deskGate, roster } = deps;
+  const { company, work, admission, gate, runTable, runStore, ledger, redact, readBody, deskGate, roster, now } = deps;
   const send = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
   async function bodyOf(req, res, max) {
     let b;
@@ -43,8 +43,8 @@ function makeCompanyRoutes(deps) {
   }
   function owner(req, res) {
     const q = new URL(req.url, 'http://station').searchParams;
-    send(res, 200, require('../company-owner.js').ownerReport({ period: q.get('period'), date: q.get('date'), now: Date.now(), departments: company.departments(), departmentOf: company.departmentOf,
-      roster: [...roster()].map(([id, a]) => ({ id, name: (a && a.name) || id })), entries: company.entries(), booksError: company.booksError(), runs: runStore.all(), spend: ledger.all(), work: work.view() }));
+    send(res, 200, require('../company-owner.js').ownerReport({ period: q.get('period'), date: q.get('date'), now: now(), departments: company.departments(), departmentOf: company.departmentOf,
+      roster: [...roster()].map(([id, a]) => ({ id, name: (a && a.name) || id })), entries: company.entries(), booksError: company.booksError(), work: work.view(), spend: ledger.all(), runs: runStore.all() }));
   }
   const write = fn => async (req, res) => {
     const body = await bodyOf(req, res, 8192); if (!body) return;

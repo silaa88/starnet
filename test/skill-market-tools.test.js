@@ -45,8 +45,8 @@ const unknown = [];
 for (const src of sources) {
   const text = fs.readFileSync(src.file, 'utf8');
   const seen = new Set();
-  // dotted names in a real tool family: fs.write, browser.intercept, task.*
-  for (const m of text.matchAll(/(?<![\w./-])([a-z][a-z_]*)\.([a-z_]+(?:\.[a-z_]+)*|\*)(?![\w-]|\.[a-z])/g)) {
+  // dotted names in a real tool family: fs.write, browser.intercept, task.* (an address, name@company.com, is not one)
+  for (const m of text.matchAll(/(?<![\w./@-])([a-z][a-z_]*)\.([a-z_]+(?:\.[a-z_]+)*|\*)(?![\w-]|\.[a-z])/g)) {
     const fam = m[1], name = m[1] + '.' + m[2];
     if (!FAMILIES.has(fam) || seen.has(name)) continue;
     seen.add(name);
