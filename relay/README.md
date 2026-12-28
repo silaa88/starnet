@@ -14,6 +14,8 @@ phone that reaches your own station from anywhere, with no port forwarding and n
 - give any agent a task, with pictures if you want, and watch the reply stream in live
 - read every session, the same ones the desk shows, and open the files the crew delivered
 - pause or resume schedules
+- on the COMPANY tab: projects, model spend and the requests that wait for you, and an emergency stop for everything
+- read all of it in Arabic (Settings › Language)
 - get a push notification ("SCOUT needs your OK") even when the app is closed
 
 **The idea:** the phone is a window onto the station, not a second station. Every word, picture and state on the
@@ -51,6 +53,7 @@ When Andrew says "the phone app" or "the Home Screen Remote app", he means StarN
 | `app.js` (~1700 lines) | The whole app: link and reconnect, rendering every screen, approvals, the live crew animation, the viewer, push, pictures, settings |
 | `app.css` | The look. The base layout is from October. **"THE 0.16 LOOK" section at the end** is the 12-09 reskin (see §8) |
 | `phone-client.js` | The phone side of the sealed channel, WebCrypto only. The tests drive this **exact file** under Node, so a green test proves the real browser path |
+| `ar.js` | The page's Arabic words. The layer that uses them is the station's own `frontend/app/i18n.js`, served next to it |
 | `store.js` | IndexedDB: the pairing (its device key is a **non-extractable** CryptoKey) and the last station picture |
 | `sw.js` | The service worker: caches the app shell, delivers updates, shows push notifications (§7) |
 | `manifest.webmanifest`, `icon*.png/svg` | The Home Screen install (the approved star logo) |
@@ -86,6 +89,7 @@ The font is the station's own VT323 (`frontend/assets/fonts/vt323.woff2`), serve
 | `push.js` | Web Push (VAPID + RFC 8291), sent by the station straight to Apple/Google/Mozilla. The relay is not involved |
 | `portraits.js` | An agent's sprite for the phone's crew cards |
 | `voice.js`, `voice-style.js` | Voice for the AIPI-Lite desk companion (hear, speak, speech). Not used by the phone app |
+| `company.js` | The company on the phone: `company`, `companyAnswer`, `halt`. A request that names an outside tool is approved at the desk only; a halt is lifted at the desk only |
 | `lan.js` | A LAN test door (`STARNET_REMOTE_LAN=1`, port 8797). Developers and tests only: phone browsers can't do WebCrypto on plain http |
 
 Desk side, in `frontend/app/`:

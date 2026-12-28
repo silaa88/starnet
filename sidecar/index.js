@@ -14083,6 +14083,13 @@ function remotePushSend(msg) {
   if (!remoteDevices.enabled() || !remotePush.subscribed().length) return;
   remotePush.send(null, msg).catch((e) => failNote('remote.index.push', e));
 }
+// an agent wrote down a request only the Commander may answer: say so on a phone that turned notifications on (the title, never the detail)
+function remoteCompanyAsk(a) {
+  try {
+    remoteSessions.broadcast({ type: 'company.ask', id: a.id });
+    remotePushSend({ title: remoteAgentName(a.by) + ' needs your OK', body: String(redact(a.title)).slice(0, 160), tag: 'company:' + a.id, url: '#company' });
+  } catch (e) { failNote('remote.company.ask', e); }
+}
 function remoteAgentName(id) { const a = agentRoster.get(id); return (a && a.name) || id || 'Your agent'; }
 function remoteAskMessage(row) {
   const who = remoteAgentName(row.agentId);
@@ -14313,7 +14320,14 @@ const remoteVoice = require('./remote/voice.js').makeRemoteVoice({
   // o = { provider }: the engine pinned for this reply (remote/voice.js synthOne), so every sentence speaks in one engine
   synthesize: (text, o) => media.synthesizeStationVoice(text, o)
 });
-const remoteGateway = require('./remote/gateway.js').makeGateway({ host: remoteHost, approvals: remoteApprovals, push: remotePush, voice: remoteVoice, now: () => Date.now() });
+// the company on the phone: read, answer a request, and the desk's own E-STOP (its handler, its answer)
+const remoteCompany = require('./remote/company.js').makeRemoteCompany({ redact: s => redact(s), nameOf: id => remoteAgentName(id),
+  company: { active: () => company.active(), live: () => company.live(), departments: () => company.departments() },
+  work: { view: () => companyWork.view(), raw: () => companyWork.raw(), answer: b => companyWork.answer(b) },
+  liveRunIds: () => runTable.live().map(r => r.runId), active: () => concurrencyGate.active(), max: () => concurrencyGate.max(), stopped: () => haltStatus().halted,
+  money: () => { const h = ledger.health(), now = Date.now(), g = budget.status(now).global; return { today: ledger.usdForDay(now), total: ledger.totalUsd(), cap: (g && g.cap) || 0, known: !!(h.complete && h.durable) }; },
+  halt: () => { let said = {}; handleHalt(null, { writeHead() {}, end(b) { said = JSON.parse(b); } }); return said; } });
+const remoteGateway = require('./remote/gateway.js').makeGateway({ host: remoteHost, approvals: remoteApprovals, push: remotePush, voice: remoteVoice, company: remoteCompany, now: () => Date.now() });
 const remoteLan = require('./remote/lan.js').makeLanListener({
   sessions: remoteSessions, devices: remoteDevices, gateway: remoteGateway, crypto: remoteCrypto, now: () => Date.now(),
   onPaired: () => { if (remoteRelay) remoteRelay.syncTokens(); },
@@ -14497,7 +14511,8 @@ const agyCrew = AgyCrew.makeAgyCrew({ fs, path, workspaces: WORKSPACES, now: () 
 // made beside the table, never inside it: the table holds names only (test/save-conflicts-route evaluates it with stubs)
 const usageDays = require('./usage-days.js').makeUsageDays({ ledger, now: () => Date.now() });
 
-const companyWork = require('./company-work.js').openWork({ fs, path, dir: WORKSPACES, makeDomainStore, writeDurable: writeFileDurable, onIssue: reportDomainStoreIssue('company-work'), now: () => Date.now(), company, ledger: () => ledger.all() });   // projects, tasks, approvals and shared memory
+const companyWork = require('./company-work.js').openWork({ fs, path, dir: WORKSPACES, makeDomainStore, writeDurable: writeFileDurable, onIssue: reportDomainStoreIssue('company-work'), now: () => Date.now(), company, ledger: () => ledger.all(),
+  onAsk: a => remoteCompanyAsk(a) });   // projects, tasks, approvals and shared memory
 const companyRoutes = require('./routes/company.js').makeCompanyRoutes({ company, work: companyWork, admission, gate: concurrencyGate, runTable, runStore, ledger, redact, readBody, deskGate, roster: () => agentRoster, now: () => Date.now() });
 const ROUTES = [
   { m: 'GET', qsplit: '/api/groups', h: handleGroups },

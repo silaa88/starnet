@@ -5,6 +5,7 @@ test/company.test.js
 test/company-work.test.js
 test/company-trial.test.js
 test/company-live.test.js
+test/remote-company.test.js
 test/company-owner.test.js
 test/company-floor.test.js
 test/company-window.test.js

@@ -101,6 +101,8 @@ const I18n = (() => {
   function label() { if (!key) return; key.textContent = on ? 'EN' : 'ع'; key.lang = on ? 'en' : 'ar'; const t = on ? 'Switch to English' : 'التبديل إلى العربية'; key.setAttribute('aria-label', t); key.setAttribute('data-tip', t); }
   // the word list is in three files; each adds to the one before
   const file = src => new Promise((done, bad) => { const s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = () => { s.remove(); bad(new Error(src)); }; document.head.append(s); });
+  // a page that ships its own list (the phone app, relay/app/ar.js) sets it before this file runs
+  if (typeof window !== 'undefined' && window.STARNET_WORDS) _use(window.STARNET_WORDS.list, window.STARNET_WORDS.rules);
   const load = () => words ? Promise.resolve(true) : file('app/i18n-ar.js').then(() => file('app/i18n-ar2.js')).then(() => file('app/i18n-ar3.js')).then(() => { _use(window.STARNET_AR, window.STARNET_AR_RULES); return !!words; }).catch(() => false);
   async function apply(next) {
     if (next === 'ar') {

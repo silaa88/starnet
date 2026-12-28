@@ -24,7 +24,7 @@ const wire = n => String(n || '').replace(/\./g, '_').toLowerCase();
 const same = s => line(s, 200).toLowerCase();
 const blank = () => ({ seq: 0, projects: [], tasks: [], approvals: [], notes: [], meetings: [], expected: [], targetAed: 0 });
 
-/* makeWork({ store, now, company, fileFacts, spendByRun, roster })
+/* makeWork({ store, now, company, fileFacts, spendByRun, roster, onAsk })
      fileFacts(agentId, path, projectRoot) -> { path, sha256, bytes, root? } or null: a real file in the run's project folder or in
        that agent's own workspace, read by the host
      spendByRun(Set of runIds) -> { usd, unpriced } from the spend ledger */
@@ -238,7 +238,7 @@ function makeWork(deps) {
     const money = raw.amount == null || raw.amount === '' ? null : parseAmount(raw.amount), currency = String(raw.currency || '').toUpperCase();
     if (raw.amount && (!money || !/^[A-Z]{3}$/.test(currency))) return bad('an amount needs a number and a three-letter currency');
     if ((raw.kind === 'spend' || raw.kind === 'refund') && !money) return bad('say the exact amount and currency');
-    return change(d => {
+    const made = change(d => {
       const same1 = d.approvals.find(a => a.status === 'waiting' && a.by === who && a.kind === raw.kind && same(a.title) === same(title));
       if (same1) return { ok: true, approval: same1, already: true };
       if (d.approvals.filter(a => a.status === 'waiting').length >= 200) return bad('200 requests already wait for the Commander');
@@ -246,6 +246,8 @@ function makeWork(deps) {
       const a = { id: newId(d, 'A'), kind: raw.kind, title, detail, tool, by: who, runId: (run && run.runId) || '', taskId: raw.taskId && byId(d.tasks, raw.taskId) ? byId(d.tasks, raw.taskId).id : '', status: 'waiting', ts: now(), ...(money ? { milli: money, currency } : {}), ...(raw.taintedBy ? { taintedBy: line(raw.taintedBy, 200) } : {}) };
       d.approvals.push(a); return { ok: true, approval: a };
     });
+    if (made.ok && !made.already && deps.onAsk) deps.onAsk(made.approval);
+    return made;
   }
   function answer(raw) {
     raw = raw || {}; const note = line(raw.note, 300), yes = raw.verdict === 'approve';
@@ -384,7 +386,7 @@ function openWork(h) {
     } catch (_) { return null; }
   }
   function spendByRun(ids) { let usd = 0, unpriced = 0; if (ids.size) for (const r of h.ledger()) if (r && ids.has(r.runId)) { usd += Number(r.usd) || 0; if (r.unpriced) unpriced += 1; } return { usd, unpriced }; }
-  return makeWork({ now: h.now, company: h.company, fileFacts, spendByRun,
+  return makeWork({ now: h.now, company: h.company, fileFacts, spendByRun, onAsk: h.onAsk,
     store: h.makeDomainStore({ fs, path, file: path.join(h.dir, 'company-work.json'), version: 1, writeDurable: h.writeDurable, twin: true, onIssue: h.onIssue,
       defaults: blank, normalize: v => { const b = blank(); for (const k of Object.keys(b)) if (typeof b[k] === typeof (v || {})[k] && Array.isArray(b[k]) === Array.isArray(v[k])) b[k] = v[k]; return b; },
       encode: v => v, decode: e => e && Array.isArray(e.projects) && Array.isArray(e.tasks) ? e : undefined }) });
