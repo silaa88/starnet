@@ -5,6 +5,7 @@
      GET  /api/company/books           the entries, newest first
      POST /api/company/books           { kind, amount, currency, date, departmentId, reference, note }
      POST /api/company/books/void      { id, reason }
+     GET  /api/company/owner?period=day|week|month|year&date=   the owner's page for that calendar period
      GET  /api/company/work            projects, tasks, approvals, shared notes, meetings and expected money
      POST /api/company/work            { do, ... } one change by the Commander (WORK below names each) */
 'use strict';
@@ -40,6 +41,11 @@ function makeCompanyRoutes(deps) {
     const days = new URL(req.url, 'http://station').searchParams.get('days');
     send(res, 200, company.report({ days, runs: runStore.all(), spend: ledger.all() }));
   }
+  function owner(req, res) {
+    const q = new URL(req.url, 'http://station').searchParams;
+    send(res, 200, require('../company-owner.js').ownerReport({ period: q.get('period'), date: q.get('date'), now: Date.now(), departments: company.departments(), departmentOf: company.departmentOf,
+      roster: [...roster()].map(([id, a]) => ({ id, name: (a && a.name) || id })), entries: company.entries(), booksError: company.booksError(), runs: runStore.all(), spend: ledger.all(), work: work.view() }));
+  }
   const write = fn => async (req, res) => {
     const body = await bodyOf(req, res, 8192); if (!body) return;
     const clean = Object.assign({}, body);
@@ -64,6 +70,7 @@ function makeCompanyRoutes(deps) {
     { m: 'POST', exact: '/api/company/work', h: change },
     { m: 'GET', exact: '/api/company', h: status },
     { m: 'POST', exact: '/api/company/org', h: saveOrg },
+    { m: 'GET', qsplit: '/api/company/owner', h: owner },
     { m: 'GET', qsplit: '/api/company/report', h: report },
     { m: 'GET', exact: '/api/company/books', h: (_req, res) => send(res, 200, { entries: company.entries(), booksError: company.booksError() }) },
     { m: 'POST', exact: '/api/company/books', h: write(company.record) },
