@@ -120,7 +120,13 @@
 
   // developers.openai.com/api/docs/pricing, 2026-08-21 (standard tier)
   const OPENAI = [
-    [/^gpt-5\.6-sol/i,               { in: 4.00, out: 20.00 }],
+    // GPT-6 family, vendor page 2026-12-28 (6.1 and later read the cache at 0.05x; prompts over 272k bill higher, not modelled)
+    [/^gpt-6\.[123]-astra/i,         { in: 8.00, out: 40.00, cacheRead: 0.05 }],
+    [/^gpt-6\.[12]-sol/i,            { in: 2.00, out: 10.00, cacheRead: 0.05 }],
+    [/^gpt-6\.1-terra/i,             { in: 1.00, out: 5.00, cacheRead: 0.05 }],
+    [/^gpt-6-sol/i,                  { in: 2.00, out: 10.00 }],
+    [/^gpt-6-luna/i,                 { in: 0.10, out: 0.50 }],
+    [/^gpt-5\.6-sol/i,               { in: 5.00, out: 30.00 }],   // the $4/$20 promotion ended 2026-11-30
     [/^gpt-5\.6-terra/i,             { in: 2.00, out: 12.00 }],
     [/^gpt-5\.6-luna/i,              { in: 0.20, out: 1.20 }],
     [/^gpt-5\.5-pro/i,               { in: 30.00, out: 180.00 }],
