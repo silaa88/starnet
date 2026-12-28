@@ -1,6 +1,12 @@
 # Fast test gate steps - run in order by scripts/run-fast-tests.mjs. One path per line.
 test/schema.test.js
 test/overseer.test.js
+test/company.test.js
+test/company-floor.test.js
+test/company-window.test.js
+test/i18n.test.js
+test/orbit.test.js
+test/orbit-gait.test.js
 test/overseer-recall.test.js
 test/chat-file-drop.test.js
 test/group-sessions.test.js

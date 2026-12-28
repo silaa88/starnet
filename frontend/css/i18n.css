@@ -1,0 +1,13 @@
+/* Arabic text inside the English layout: each translated text reads right to left on its own, and its letters stay joined. */
+[data-ar] { unicode-bidi: plaintext; letter-spacing: 0 !important; word-spacing: 0; }
+body.i18n-ar [data-ar], body.i18n-ar :is(input, textarea)::placeholder { font-family: VT323, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif !important; }
+body.i18n-ar :is(input, textarea) { unicode-bidi: plaintext; }
+#screen-game #topbar #tb-lang#tb-lang { flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid rgba(var(--ph-rgb), .45); border-radius: 50%; color: var(--ph-bright); background: rgba(var(--ph-rgb), .12); box-shadow: none; font: 17px/1 VT323, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif; text-shadow: none; cursor: pointer; }
+#screen-game #topbar #tb-lang#tb-lang:is(:hover, :focus-visible) { background: rgba(var(--ph-rgb), .3); }
+#tb-lang:focus-visible { outline: 2px solid var(--ph-bright); outline-offset: 2px; }
+/* Arabic letters are wider than the station's narrow English ones: the fixed keys get a smaller size */
+body.i18n-ar #bottombar .bb-grp { font-size: 15px; gap: 5px; }
+body.i18n-ar :is(.tb-link-copy, .tb-lbl, .tb-val)[data-ar], body.i18n-ar .tb-link-copy [data-ar] { font-size: 14px; }
+body.i18n-ar .tb-link-copy { line-height: 1; }
+body.i18n-ar #screen-game :is(#left, #chat-panel) > h3 [data-ar]:not(.comms-session), body.i18n-ar #screen-game :is(#left, #chat-panel) > h3[data-ar] { font-size: 15px !important; }
+body.i18n-ar .comms-session[data-ar] { letter-spacing: 0 !important; text-indent: 0 !important; }

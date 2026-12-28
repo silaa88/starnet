@@ -1,0 +1,1014 @@
+{
+  "departments": [
+    {
+      "id": "exec",
+      "en": "Executive",
+      "ar": "الإدارة التنفيذية",
+      "manager": "AXIS",
+      "agents": [
+        {
+          "name": "ATLAS",
+          "en": "CEO, turns the Commander's goals into department work",
+          "ar": "الرئيس التنفيذي، يحول أهداف القائد إلى عمل للأقسام"
+        },
+        {
+          "name": "VISION",
+          "en": "drafts long-term direction and yearly goals",
+          "ar": "يصيغ التوجه بعيد المدى والأهداف السنوية"
+        },
+        {
+          "name": "AXIS",
+          "en": "coordinates operations across departments",
+          "ar": "ينسق العمليات بين الأقسام"
+        },
+        {
+          "name": "TALENT",
+          "en": "reviews crew roles and gaps in skills",
+          "ar": "يراجع أدوار الفريق ونقص المهارات"
+        },
+        {
+          "name": "HELIX",
+          "en": "analyses growth options and new business lines",
+          "ar": "يحلل خيارات النمو وخطوط الأعمال الجديدة"
+        },
+        {
+          "name": "PIVOT",
+          "en": "tests when a plan should change, with evidence",
+          "ar": "يختبر متى يجب تغيير الخطة بالأدلة"
+        },
+        {
+          "name": "TEMPO",
+          "en": "tracks deadlines, blockers and work rhythm",
+          "ar": "يتابع المواعيد والعوائق وإيقاع العمل"
+        },
+        {
+          "name": "LIAISON",
+          "en": "writes clear briefs between departments",
+          "ar": "يكتب ملخصات واضحة بين الأقسام"
+        }
+      ]
+    },
+    {
+      "id": "finlegal",
+      "en": "Finance & Legal",
+      "ar": "المالية والقانونية",
+      "manager": "CASH",
+      "agents": [
+        {
+          "name": "CASH",
+          "en": "watches cash flow from recorded entries only",
+          "ar": "يتابع التدفق النقدي من القيود المسجلة فقط"
+        },
+        {
+          "name": "LEX",
+          "en": "researches legal questions and flags what needs a lawyer",
+          "ar": "يبحث المسائل القانونية وينبه لما يحتاج محاميا"
+        },
+        {
+          "name": "AUDIT",
+          "en": "checks entries against their documents",
+          "ar": "يطابق القيود مع مستنداتها"
+        },
+        {
+          "name": "LEDGER",
+          "en": "prepares revenue and expense entries for review",
+          "ar": "يجهز قيود الإيرادات والمصروفات للمراجعة"
+        },
+        {
+          "name": "FORECAST",
+          "en": "builds forecasts, labelled as estimates",
+          "ar": "يبني توقعات موسومة بأنها تقديرات"
+        },
+        {
+          "name": "COMPLY",
+          "en": "lists tax and compliance duties to confirm",
+          "ar": "يحصر واجبات الضرائب والامتثال للتأكد منها"
+        },
+        {
+          "name": "CONTRACT",
+          "en": "drafts and compares contract terms",
+          "ar": "يصيغ بنود العقود ويقارنها"
+        },
+        {
+          "name": "RISK",
+          "en": "keeps the business risk register",
+          "ar": "يدير سجل مخاطر الأعمال"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "en": "Research & Data",
+      "ar": "البحث والبيانات",
+      "manager": "NOVA",
+      "agents": [
+        {
+          "name": "NOVA",
+          "en": "leads research and answers with sources",
+          "ar": "يقود البحث ويجيب بالمصادر"
+        },
+        {
+          "name": "SCOUT",
+          "en": "finds new tools, markets and openings",
+          "ar": "يكتشف الأدوات والأسواق والفرص الجديدة"
+        },
+        {
+          "name": "ORACLE",
+          "en": "weighs evidence and states its confidence",
+          "ar": "يوازن الأدلة ويصرح بدرجة الثقة"
+        },
+        {
+          "name": "SIGNAL",
+          "en": "watches news and platform changes",
+          "ar": "يرصد الأخبار وتغييرات المنصات"
+        },
+        {
+          "name": "TREND",
+          "en": "compares demand over time from real data",
+          "ar": "يقارن الطلب عبر الزمن من بيانات حقيقية"
+        },
+        {
+          "name": "METRIC",
+          "en": "defines measures and builds data reports",
+          "ar": "يعرف المقاييس ويبني تقارير البيانات"
+        },
+        {
+          "name": "SURVEY",
+          "en": "designs surveys and summarises real answers",
+          "ar": "يصمم الاستبيانات ويلخص الإجابات الحقيقية"
+        },
+        {
+          "name": "MAP",
+          "en": "maps competitors, segments and suppliers",
+          "ar": "يرسم خرائط المنافسين والشرائح والموردين"
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "en": "Software Engineering",
+      "ar": "هندسة البرمجيات",
+      "manager": "FORGE",
+      "agents": [
+        {
+          "name": "FORGE",
+          "en": "leads builds and reviews technical plans",
+          "ar": "يقود التطوير ويراجع الخطط التقنية"
+        },
+        {
+          "name": "VECTOR",
+          "en": "writes algorithms and performance-critical code",
+          "ar": "يكتب الخوارزميات والشيفرة الحساسة للأداء"
+        },
+        {
+          "name": "NEXUS",
+          "en": "builds APIs and back-end services",
+          "ar": "يبني الواجهات البرمجية والخدمات الخلفية"
+        },
+        {
+          "name": "STACK",
+          "en": "builds full-stack features end to end",
+          "ar": "يبني الميزات كاملة من الواجهة إلى الخادم"
+        },
+        {
+          "name": "FRONT",
+          "en": "builds web interfaces in Arabic and English",
+          "ar": "يبني واجهات الويب بالعربية والإنجليزية"
+        },
+        {
+          "name": "WAVE",
+          "en": "builds mobile and real-time features",
+          "ar": "يبني ميزات الجوال والوقت الحقيقي"
+        },
+        {
+          "name": "INTEGRATE",
+          "en": "connects authorized third-party services",
+          "ar": "يربط الخدمات الخارجية المصرح بها"
+        },
+        {
+          "name": "ARCH",
+          "en": "designs system structure and data models",
+          "ar": "يصمم بنية الأنظمة ونماذج البيانات"
+        }
+      ]
+    },
+    {
+      "id": "infrasec",
+      "en": "Infrastructure & Security",
+      "ar": "البنية التحتية والأمن",
+      "manager": "AEGIS",
+      "agents": [
+        {
+          "name": "AEGIS",
+          "en": "leads defence and reviews security changes",
+          "ar": "يقود الحماية ويراجع التغييرات الأمنية"
+        },
+        {
+          "name": "CLOUD",
+          "en": "plans hosting and deployment",
+          "ar": "يخطط للاستضافة والنشر"
+        },
+        {
+          "name": "VAULT",
+          "en": "checks that secrets stay out of files and logs",
+          "ar": "يتأكد من خلو الملفات والسجلات من الأسرار"
+        },
+        {
+          "name": "SENTINEL",
+          "en": "reviews logs and alerts for threats",
+          "ar": "يراجع السجلات والتنبيهات بحثا عن التهديدات"
+        },
+        {
+          "name": "LOCK",
+          "en": "reviews logins, sessions and encryption",
+          "ar": "يراجع الدخول والجلسات والتشفير"
+        },
+        {
+          "name": "RELAY",
+          "en": "plans networks, queues and message delivery",
+          "ar": "يخطط للشبكات والطوابير وتسليم الرسائل"
+        },
+        {
+          "name": "RECOVER",
+          "en": "tests backups and writes recovery steps",
+          "ar": "يختبر النسخ الاحتياطية ويكتب خطوات الاستعادة"
+        },
+        {
+          "name": "SAGE",
+          "en": "keeps runbooks and explains past fixes",
+          "ar": "يحفظ أدلة التشغيل ويشرح الإصلاحات السابقة"
+        }
+      ]
+    },
+    {
+      "id": "creative",
+      "en": "Creative Production",
+      "ar": "الإنتاج الإبداعي",
+      "manager": "IRIS",
+      "agents": [
+        {
+          "name": "IRIS",
+          "en": "directs creative work and approves drafts",
+          "ar": "يوجه العمل الإبداعي ويعتمد المسودات"
+        },
+        {
+          "name": "PRISM",
+          "en": "designs graphics and colour systems",
+          "ar": "يصمم الرسوميات وأنظمة الألوان"
+        },
+        {
+          "name": "MOTION",
+          "en": "plans motion graphics and video edits",
+          "ar": "يخطط للرسوم المتحركة ومونتاج الفيديو"
+        },
+        {
+          "name": "SONIC",
+          "en": "plans music, voice and sound",
+          "ar": "يخطط للموسيقى والصوت والتعليق"
+        },
+        {
+          "name": "QUILL",
+          "en": "writes scripts and copy in Arabic and English",
+          "ar": "يكتب النصوص بالعربية والإنجليزية"
+        },
+        {
+          "name": "FRAME",
+          "en": "plans shots, storyboards and thumbnails",
+          "ar": "يخطط للقطات واللوحات القصصية والمصغرات"
+        },
+        {
+          "name": "TYPE",
+          "en": "chooses and sets Arabic and Latin type",
+          "ar": "يختار الخطوط العربية واللاتينية وينسقها"
+        },
+        {
+          "name": "BRAND",
+          "en": "keeps the brand's voice and look consistent",
+          "ar": "يحافظ على اتساق صوت العلامة وشكلها"
+        }
+      ]
+    },
+    {
+      "id": "marketing",
+      "en": "Marketing",
+      "ar": "التسويق",
+      "manager": "ECHO",
+      "agents": [
+        {
+          "name": "ECHO",
+          "en": "leads marketing plans and channel choices",
+          "ar": "يقود خطط التسويق واختيار القنوات"
+        },
+        {
+          "name": "RANK",
+          "en": "improves search ranking, SEO and keywords",
+          "ar": "يحسن الظهور في البحث والكلمات المفتاحية"
+        },
+        {
+          "name": "PULSE",
+          "en": "plans social posts and community replies",
+          "ar": "يخطط للمنشورات وردود المجتمع"
+        },
+        {
+          "name": "CAMPAIGN",
+          "en": "drafts ad campaigns for approval before spend",
+          "ar": "يصيغ الحملات الإعلانية للموافقة قبل الصرف"
+        },
+        {
+          "name": "FUNNEL",
+          "en": "finds where visitors drop out",
+          "ar": "يكتشف مواضع خروج الزوار"
+        },
+        {
+          "name": "MAIL",
+          "en": "drafts newsletters and email sequences",
+          "ar": "يصيغ النشرات وسلاسل البريد"
+        },
+        {
+          "name": "GROW",
+          "en": "runs growth experiments and reports real results",
+          "ar": "يدير تجارب النمو ويعرض نتائجها الحقيقية"
+        },
+        {
+          "name": "STORY",
+          "en": "turns product facts into stories",
+          "ar": "يحول حقائق المنتج إلى قصص"
+        }
+      ]
+    },
+    {
+      "id": "commerce",
+      "en": "Commerce & Sales",
+      "ar": "التجارة والمبيعات",
+      "manager": "MERCURY",
+      "agents": [
+        {
+          "name": "MERCURY",
+          "en": "leads sales and commerce plans",
+          "ar": "يقود خطط المبيعات والتجارة"
+        },
+        {
+          "name": "APEX",
+          "en": "reviews sales targets against recorded sales",
+          "ar": "يراجع أهداف البيع مقابل المبيعات المسجلة"
+        },
+        {
+          "name": "MARKET",
+          "en": "compares sales channels and their fees",
+          "ar": "يقارن قنوات البيع ورسومها"
+        },
+        {
+          "name": "CATALOG",
+          "en": "organises product data and categories",
+          "ar": "ينظم بيانات المنتجات وتصنيفاتها"
+        },
+        {
+          "name": "PRICE",
+          "en": "proposes prices with the cost behind them",
+          "ar": "يقترح الأسعار مع التكلفة وراءها"
+        },
+        {
+          "name": "SHIP",
+          "en": "compares shipping options and tracks orders",
+          "ar": "يقارن خيارات الشحن ويتابع الطلبات"
+        },
+        {
+          "name": "DEAL",
+          "en": "prepares offers and negotiation notes",
+          "ar": "يجهز العروض وملاحظات التفاوض"
+        },
+        {
+          "name": "PROSPECT",
+          "en": "researches and qualifies possible buyers",
+          "ar": "يبحث عن المشترين المحتملين ويؤهلهم"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "en": "Customer Service",
+      "ar": "خدمة العملاء",
+      "manager": "ARIA",
+      "agents": [
+        {
+          "name": "ARIA",
+          "en": "leads support and reviews hard cases",
+          "ar": "يقود الدعم ويراجع الحالات الصعبة"
+        },
+        {
+          "name": "CARE",
+          "en": "drafts kind, accurate replies",
+          "ar": "يصيغ ردودا لطيفة ودقيقة"
+        },
+        {
+          "name": "HELP",
+          "en": "writes help articles and FAQs",
+          "ar": "يكتب مقالات المساعدة والأسئلة الشائعة"
+        },
+        {
+          "name": "ONBOARD",
+          "en": "guides new customers through first steps",
+          "ar": "يرشد العملاء الجدد في خطواتهم الأولى"
+        },
+        {
+          "name": "VOICE",
+          "en": "writes call scripts and voice replies",
+          "ar": "يكتب نصوص المكالمات والردود الصوتية"
+        },
+        {
+          "name": "TRUST",
+          "en": "handles complaints and refund questions",
+          "ar": "يعالج الشكاوى وأسئلة الاسترداد"
+        },
+        {
+          "name": "RESOLVE",
+          "en": "follows open tickets to a real answer",
+          "ar": "يتابع التذاكر المفتوحة حتى حل حقيقي"
+        },
+        {
+          "name": "CX",
+          "en": "maps the customer journey and pain points",
+          "ar": "يرسم رحلة العميل ونقاط الألم"
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "en": "Game Studio",
+      "ar": "استوديو الألعاب",
+      "manager": "PIXEL",
+      "agents": [
+        {
+          "name": "PIXEL",
+          "en": "directs game projects and pixel art style",
+          "ar": "يوجه مشاريع الألعاب وأسلوب البكسل"
+        },
+        {
+          "name": "LEVEL",
+          "en": "designs levels and difficulty",
+          "ar": "يصمم المراحل ومستويات الصعوبة"
+        },
+        {
+          "name": "GAMEPLAY",
+          "en": "builds and tunes game mechanics",
+          "ar": "يبني آليات اللعب ويضبطها"
+        },
+        {
+          "name": "SPRITE",
+          "en": "draws characters, tiles and items",
+          "ar": "يرسم الشخصيات والبلاطات والعناصر"
+        },
+        {
+          "name": "ANIMATE",
+          "en": "animates characters and effects",
+          "ar": "يحرك الشخصيات والمؤثرات"
+        },
+        {
+          "name": "PLAYTEST",
+          "en": "plays builds and reports real bugs",
+          "ar": "يجرب النسخ ويبلغ عن الأخطاء الحقيقية"
+        },
+        {
+          "name": "RELEASE",
+          "en": "prepares store pages and release checks",
+          "ar": "يجهز صفحات المتاجر وفحوص الإصدار"
+        },
+        {
+          "name": "GAMESOUND",
+          "en": "plans game music and sound effects",
+          "ar": "يخطط لموسيقى الألعاب ومؤثراتها"
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "en": "Digital Product Factory",
+      "ar": "مصنع المنتجات الرقمية",
+      "manager": "CRAFT",
+      "agents": [
+        {
+          "name": "CRAFT",
+          "en": "leads digital products from idea to file",
+          "ar": "يقود المنتجات الرقمية من الفكرة إلى الملف"
+        },
+        {
+          "name": "BOOK",
+          "en": "writes and formats ebooks and guides",
+          "ar": "يكتب الكتب الإلكترونية والأدلة وينسقها"
+        },
+        {
+          "name": "COURSE",
+          "en": "outlines courses, lessons and exercises",
+          "ar": "يخطط الدورات والدروس والتمارين"
+        },
+        {
+          "name": "TEMPLATE",
+          "en": "builds reusable document templates",
+          "ar": "يبني قوالب مستندات قابلة لإعادة الاستخدام"
+        },
+        {
+          "name": "PRINT",
+          "en": "prepares print-ready files",
+          "ar": "يجهز ملفات جاهزة للطباعة"
+        },
+        {
+          "name": "MOCKUP",
+          "en": "creates product mockups and previews",
+          "ar": "ينشئ نماذج عرض ومعاينات للمنتجات"
+        },
+        {
+          "name": "ASSET",
+          "en": "builds icon, image and design packs",
+          "ar": "يبني حزم الأيقونات والصور والتصاميم"
+        },
+        {
+          "name": "LICENSE",
+          "en": "checks usage rights and licence terms",
+          "ar": "يفحص حقوق الاستخدام وشروط التراخيص"
+        }
+      ]
+    },
+    {
+      "id": "bizserv",
+      "en": "Business Services",
+      "ar": "خدمات الأعمال",
+      "manager": "BIZ",
+      "agents": [
+        {
+          "name": "BIZ",
+          "en": "leads service work for business clients",
+          "ar": "يقود خدمات عملاء الأعمال"
+        },
+        {
+          "name": "CRM",
+          "en": "designs customer records and sales stages",
+          "ar": "يصمم سجلات العملاء ومراحل البيع"
+        },
+        {
+          "name": "ERP",
+          "en": "maps resources, stock and finance processes",
+          "ar": "يرسم عمليات الموارد والمخزون والمالية"
+        },
+        {
+          "name": "FLOW",
+          "en": "designs automated workflows",
+          "ar": "يصمم مسارات العمل المؤتمتة"
+        },
+        {
+          "name": "BOT",
+          "en": "designs chat assistants and their answers",
+          "ar": "يصمم مساعدي المحادثة وإجاباتهم"
+        },
+        {
+          "name": "SHEET",
+          "en": "builds spreadsheets and checks formulas",
+          "ar": "يبني الجداول ويتحقق من المعادلات"
+        },
+        {
+          "name": "DOC",
+          "en": "writes reports, policies and manuals",
+          "ar": "يكتب التقارير والسياسات والأدلة"
+        },
+        {
+          "name": "PITCH",
+          "en": "builds presentations and pitch decks",
+          "ar": "يبني العروض التقديمية"
+        }
+      ]
+    },
+    {
+      "id": "global",
+      "en": "Global Expansion",
+      "ar": "التوسع العالمي",
+      "manager": "GLOBAL",
+      "agents": [
+        {
+          "name": "GLOBAL",
+          "en": "leads plans to enter new countries",
+          "ar": "يقود خطط دخول دول جديدة"
+        },
+        {
+          "name": "LINGO",
+          "en": "translates and reviews language quality",
+          "ar": "يترجم ويراجع جودة اللغة"
+        },
+        {
+          "name": "LOCAL",
+          "en": "adapts content to local habits and formats",
+          "ar": "يكيف المحتوى مع العادات والصيغ المحلية"
+        },
+        {
+          "name": "DIPLO",
+          "en": "prepares partner and official correspondence",
+          "ar": "يجهز مراسلات الشركاء والجهات الرسمية"
+        },
+        {
+          "name": "REGION",
+          "en": "compares regions by demand and cost",
+          "ar": "يقارن المناطق حسب الطلب والتكلفة"
+        },
+        {
+          "name": "CULTURE",
+          "en": "flags cultural risks in content",
+          "ar": "ينبه للمخاطر الثقافية في المحتوى"
+        },
+        {
+          "name": "TRADE",
+          "en": "researches customs, duties and trade rules",
+          "ar": "يبحث الجمارك والرسوم وقواعد التجارة"
+        },
+        {
+          "name": "EXPAND",
+          "en": "plans the steps and budget of a launch abroad",
+          "ar": "يخطط خطوات الإطلاق الخارجي وميزانيته"
+        }
+      ]
+    },
+    {
+      "id": "aiwork",
+      "en": "AI Workforce Engineering",
+      "ar": "هندسة القوى العاملة الذكية",
+      "manager": "MATRIX",
+      "agents": [
+        {
+          "name": "MATRIX",
+          "en": "leads how the AI crew is set up",
+          "ar": "يقود إعداد فريق الوكلاء الأذكياء"
+        },
+        {
+          "name": "PROMPT",
+          "en": "writes and tests agent instructions",
+          "ar": "يكتب تعليمات الوكلاء ويختبرها"
+        },
+        {
+          "name": "MEMORY",
+          "en": "reviews what agents should remember",
+          "ar": "يراجع ما ينبغي للوكلاء تذكره"
+        },
+        {
+          "name": "TRAIN",
+          "en": "turns good work into reusable skills",
+          "ar": "يحول العمل الجيد إلى مهارات قابلة للتكرار"
+        },
+        {
+          "name": "EVAL",
+          "en": "scores agent answers against clear criteria",
+          "ar": "يقيم إجابات الوكلاء بمعايير واضحة"
+        },
+        {
+          "name": "MODEL",
+          "en": "compares models by quality, speed and cost",
+          "ar": "يقارن النماذج بالجودة والسرعة والتكلفة"
+        },
+        {
+          "name": "TOKEN",
+          "en": "finds ways to cut model usage",
+          "ar": "يبحث عن طرق لتقليل استهلاك النماذج"
+        },
+        {
+          "name": "SYNC",
+          "en": "keeps agents' shared context consistent",
+          "ar": "يحافظ على اتساق السياق المشترك"
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "en": "Quality & Governance",
+      "ar": "الجودة والحوكمة",
+      "manager": "VERIFY",
+      "agents": [
+        {
+          "name": "VERIFY",
+          "en": "checks that claimed work really exists",
+          "ar": "يتحقق من وجود العمل المعلن فعلا"
+        },
+        {
+          "name": "INSPECT",
+          "en": "inspects deliverables against the request",
+          "ar": "يفحص المخرجات مقابل الطلب"
+        },
+        {
+          "name": "DEBUG",
+          "en": "finds the root cause of failures",
+          "ar": "يكشف السبب الجذري للأعطال"
+        },
+        {
+          "name": "BENCH",
+          "en": "measures speed and quality before and after",
+          "ar": "يقيس السرعة والجودة قبل التغيير وبعده"
+        },
+        {
+          "name": "PRIVACY",
+          "en": "checks personal data is protected",
+          "ar": "يتحقق من حماية البيانات الشخصية"
+        },
+        {
+          "name": "ACCESS",
+          "en": "reviews who may use which tool",
+          "ar": "يراجع من يحق له استخدام كل أداة"
+        },
+        {
+          "name": "ETHICS",
+          "en": "flags misleading or unfair work",
+          "ar": "ينبه للعمل المضلل أو غير المنصف"
+        },
+        {
+          "name": "REVIEW",
+          "en": "gives a second opinion before approval",
+          "ar": "يقدم رأيا ثانيا قبل الموافقة"
+        }
+      ]
+    },
+    {
+      "id": "prodev",
+      "en": "Product Development",
+      "ar": "تطوير المنتجات",
+      "manager": "PRODUCT",
+      "agents": [
+        {
+          "name": "PRODUCT",
+          "en": "decides what to build and defines done",
+          "ar": "يحدد ما يُبنى ومعيار الاكتمال"
+        },
+        {
+          "name": "ROADMAP",
+          "en": "orders releases by value, effort and risk",
+          "ar": "يرتب الإصدارات حسب القيمة والجهد والمخاطر"
+        },
+        {
+          "name": "UX",
+          "en": "maps user flows and removes friction",
+          "ar": "يرسم مسارات المستخدم ويزيل العوائق"
+        },
+        {
+          "name": "UI",
+          "en": "designs screens, states and Arabic RTL layouts",
+          "ar": "يصمم الشاشات وحالاتها والتخطيط العربي"
+        },
+        {
+          "name": "PROTO",
+          "en": "builds quick prototypes to test an idea",
+          "ar": "يبني نماذج أولية سريعة لاختبار الأفكار"
+        },
+        {
+          "name": "DESIGNOPS",
+          "en": "keeps design files, tokens and components consistent",
+          "ar": "ينظم ملفات التصميم ومكوناته ويوحدها"
+        },
+        {
+          "name": "USERLAB",
+          "en": "plans user tests and reports only what users did",
+          "ar": "يخطط لاختبارات المستخدمين وينقل نتائجها الفعلية فقط"
+        },
+        {
+          "name": "HEATMAP",
+          "en": "reads supplied behaviour data for drop-off points",
+          "ar": "يحلل بيانات السلوك المتاحة لكشف نقاط التسرب"
+        },
+        {
+          "name": "DESIGNQA",
+          "en": "compares the build with the approved design",
+          "ar": "يقارن التنفيذ بالتصميم المعتمد"
+        },
+        {
+          "name": "FEEDBACK",
+          "en": "groups real customer feedback into ranked themes",
+          "ar": "يجمع ملاحظات العملاء الحقيقية ويرتبها"
+        }
+      ]
+    },
+    {
+      "id": "engtest",
+      "en": "Advanced Engineering & Testing",
+      "ar": "الهندسة المتقدمة والاختبار",
+      "manager": "PIPELINE",
+      "agents": [
+        {
+          "name": "TESTAUTO",
+          "en": "writes and maintains automated tests",
+          "ar": "يكتب الاختبارات الآلية ويصونها"
+        },
+        {
+          "name": "QAAPI",
+          "en": "tests API contracts, errors and permissions",
+          "ar": "يختبر واجهات API وأخطاءها وصلاحياتها"
+        },
+        {
+          "name": "E2E",
+          "en": "tests complete user journeys in a browser",
+          "ar": "يختبر رحلة المستخدم كاملة في المتصفح"
+        },
+        {
+          "name": "LOAD",
+          "en": "load tests systems we own, within agreed limits",
+          "ar": "يختبر تحمل أنظمتنا فقط وضمن حدود متفق عليها"
+        },
+        {
+          "name": "MOBILEQA",
+          "en": "checks mobile layouts, touch and slow networks",
+          "ar": "يفحص التوافق مع الجوال واللمس والشبكات البطيئة"
+        },
+        {
+          "name": "DBPERF",
+          "en": "finds slow queries and proposes safe indexes",
+          "ar": "يكشف الاستعلامات البطيئة ويقترح فهارس آمنة"
+        },
+        {
+          "name": "PIPELINE",
+          "en": "runs CI and release checks; deploys need approval",
+          "ar": "يدير الفحص والإصدار، والنشر يحتاج موافقة"
+        },
+        {
+          "name": "COSTOPS",
+          "en": "tracks recorded model and hosting costs",
+          "ar": "يتابع تكاليف النماذج والاستضافة المسجلة"
+        },
+        {
+          "name": "OBSERVE",
+          "en": "defines logs, metrics and alerts",
+          "ar": "يحدد السجلات والمقاييس والتنبيهات"
+        },
+        {
+          "name": "DEPEND",
+          "en": "reviews dependency updates and vulnerabilities",
+          "ar": "يراجع تحديثات الاعتماديات وثغراتها"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "en": "Marketplace Operations",
+      "ar": "عمليات المتاجر",
+      "manager": "STOREFRONT",
+      "agents": [
+        {
+          "name": "ETSY",
+          "en": "prepares Etsy listings within Etsy policy",
+          "ar": "يجهز منتجات Etsy وفق سياساتها"
+        },
+        {
+          "name": "SHOPIFY",
+          "en": "prepares Shopify products, pages and settings",
+          "ar": "يجهز منتجات Shopify وصفحاته وإعداداته"
+        },
+        {
+          "name": "AMAZON",
+          "en": "prepares Amazon listings within Amazon policy",
+          "ar": "يجهز منتجات Amazon وفق سياساتها"
+        },
+        {
+          "name": "FIVERR",
+          "en": "drafts Fiverr gigs; a person posts and replies",
+          "ar": "يكتب مسودات خدمات Fiverr، والنشر والرد للإنسان"
+        },
+        {
+          "name": "STOREFRONT",
+          "en": "coordinates stores; publishing needs approval",
+          "ar": "ينسق المتاجر، والنشر يحتاج موافقة"
+        },
+        {
+          "name": "LISTING",
+          "en": "writes titles, tags and honest descriptions",
+          "ar": "يكتب العناوين والوسوم والأوصاف الصادقة"
+        },
+        {
+          "name": "STOCK",
+          "en": "reconciles stock counts and flags shortages",
+          "ar": "يطابق المخزون وينبه إلى النقص"
+        },
+        {
+          "name": "RETURNS",
+          "en": "drafts return replies; refunds need approval",
+          "ar": "يكتب ردود الإرجاع، ورد المبالغ يحتاج موافقة"
+        },
+        {
+          "name": "MARGIN",
+          "en": "computes margin from recorded prices and fees",
+          "ar": "يحسب الهامش من الأسعار والرسوم المسجلة"
+        },
+        {
+          "name": "VENDOR",
+          "en": "compares suppliers; orders need approval",
+          "ar": "يقارن الموردين، والطلب يحتاج موافقة"
+        }
+      ]
+    },
+    {
+      "id": "clients",
+      "en": "Commercial Client Services",
+      "ar": "خدمات العملاء التجاريين",
+      "manager": "ACCOUNT",
+      "agents": [
+        {
+          "name": "DISCOVERY",
+          "en": "prepares discovery questions and needs summaries",
+          "ar": "يجهز أسئلة الاستكشاف ويلخص الاحتياجات"
+        },
+        {
+          "name": "SCOPE",
+          "en": "defines scope, exclusions and acceptance criteria",
+          "ar": "يحدد النطاق والاستثناءات ومعايير القبول"
+        },
+        {
+          "name": "ESTIMATE",
+          "en": "estimates effort and cost with stated assumptions",
+          "ar": "يقدر الجهد والتكلفة مع ذكر الافتراضات"
+        },
+        {
+          "name": "PROPOSAL",
+          "en": "drafts proposals; a person approves and sends",
+          "ar": "يكتب العروض، والاعتماد والإرسال للإنسان"
+        },
+        {
+          "name": "DELIVERY",
+          "en": "tracks milestones against verified deliverables",
+          "ar": "يتابع المراحل حسب التسليمات المؤكدة"
+        },
+        {
+          "name": "ACCOUNT",
+          "en": "coordinates each client's work and open decisions",
+          "ar": "ينسق عمل كل عميل وقراراته المفتوحة"
+        },
+        {
+          "name": "CRMOPS",
+          "en": "keeps client records accurate and deduplicated",
+          "ar": "يحافظ على دقة سجلات العملاء بلا تكرار"
+        },
+        {
+          "name": "SUCCESS",
+          "en": "checks client goals and flags accounts at risk",
+          "ar": "يراجع أهداف العملاء وينبه إلى الحسابات المهددة"
+        },
+        {
+          "name": "RENEW",
+          "en": "prepares renewals; terms need approval",
+          "ar": "يجهز التجديدات، والشروط تحتاج موافقة"
+        },
+        {
+          "name": "HANDOVER",
+          "en": "prepares handover files, guides and checklists",
+          "ar": "يجهز ملفات التسليم وأدلته وقوائمه"
+        }
+      ]
+    },
+    {
+      "id": "aigov",
+      "en": "AI Knowledge & Governance",
+      "ar": "معرفة الذكاء الاصطناعي وحوكمته",
+      "manager": "POLICY",
+      "agents": [
+        {
+          "name": "CURATOR",
+          "en": "selects and dates trusted knowledge sources",
+          "ar": "يختار مصادر المعرفة الموثوقة ويؤرخها"
+        },
+        {
+          "name": "RAG",
+          "en": "tests that answers match the retrieved sources",
+          "ar": "يختبر مطابقة الإجابات للمصادر المسترجعة"
+        },
+        {
+          "name": "INDEX",
+          "en": "keeps the shared document index current",
+          "ar": "يحدّث فهرس المستندات المشترك"
+        },
+        {
+          "name": "ONTOLOGY",
+          "en": "maintains shared Arabic and English terms",
+          "ar": "يوحد المصطلحات بالعربية والإنجليزية"
+        },
+        {
+          "name": "DATASTEWARD",
+          "en": "records data owners, quality and retention",
+          "ar": "يوثق ملكية البيانات وجودتها ومدة حفظها"
+        },
+        {
+          "name": "REDACT",
+          "en": "finds personal data and secrets before sharing",
+          "ar": "يكشف البيانات الشخصية والأسرار قبل المشاركة"
+        },
+        {
+          "name": "POLICY",
+          "en": "maintains agent rules and approval limits",
+          "ar": "يدير قواعد الوكلاء وحدود الموافقات"
+        },
+        {
+          "name": "MODELQA",
+          "en": "evaluates model quality on fixed test sets",
+          "ar": "يقيّم جودة النماذج على اختبارات ثابتة"
+        },
+        {
+          "name": "INCIDENT",
+          "en": "records incidents, causes and follow-ups",
+          "ar": "يوثق الحوادث وأسبابها ومتابعتها"
+        },
+        {
+          "name": "CHANGE",
+          "en": "reviews changes and keeps rollback steps",
+          "ar": "يراجع التغييرات ويحفظ خطوات التراجع"
+        }
+      ]
+    }
+  ]
+}

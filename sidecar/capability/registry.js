@@ -351,6 +351,12 @@
       { capId: 'orchestrator', tool: 'station.plan', scope: 'read', requiresConsent: false, network: false, deferred: true },
       { capId: 'orchestrator', tool: 'station.build', scope: 'write', requiresConsent: true, network: false, deferred: true }
     ],
+    /* DEPARTMENT MANAGER (sidecar/company.js managerScope): the one tool a manager the lead sent work to gets, on that run only.
+       The host hands team.dispatch a crew list holding just the manager's own department, and a member's run never gets this
+       object, so delegation is two levels deep and no deeper. The approval card is the lead's own. */
+    department: [
+      { capId: 'orchestrator', tool: 'team.dispatch', scope: 'execute', requiresConsent: true, network: true }
+    ],
     /* STATION READER (GH #204, Andrew's ruling 2026-11-30): the orchestrator's five station READS, conferred on a routine-
        triggered run (sidecar/station-reader.js readerConferred), which is never a lead and so never holds the orchestrator.
        A scheduled watch reads the task board, the station status, the routines, the sessions and the loops; it delegates,

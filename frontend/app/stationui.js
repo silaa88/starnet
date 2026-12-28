@@ -1057,7 +1057,7 @@ const StationUI = typeof document === 'undefined' ? {} : (() => {
       { id: 'recruit', k: 'marketplace', label: 'RECRUIT', tip: 'Add an agent or change a class',
         is: () => typeof Marketplace !== 'undefined' && Marketplace.currentIntent() === 'recruit',
         open: () => App.openSummonBay() },
-      { id: 'commander', k: 'commander', label: 'YOU', tip: 'Your profile, briefing and progress' },
+      { id: 'company', k: 'company', label: 'COMPANY', tip: 'Departments, live work, money and reports' }, { id: 'commander', k: 'commander', label: 'YOU', tip: 'Your profile, briefing and progress' },
       { id: 'quests', k: 'quests', section: 'available', label: 'QUESTS', tip: 'Next steps, goals, progress and trophies' }
     ] },
     connect: { label: 'CONNECT', first: 'abilities', tabs: [

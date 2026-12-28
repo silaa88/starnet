@@ -7998,7 +7998,7 @@ const World = (() => {
     drawDockFlashes(now); // LONE-BAY dock arrival: the bay visibly catches work when no belt line exists
     drawPinFlourish(now); // G4.2: the amber pin-burst at the board the instant a proposal is pinned
     if (agent && !agent.unplaced) drawBubble(now);
-    for (const b of crew) drawBubble(now, b);   // crew speech and useful status messages
+    for (const b of crew) drawBubble(now, b); drawCrewTags();   // crew speech and useful status messages; a company's names (crewtags.js)
     if (hoverAgent && !hoverAgent.unplaced) drawNameplate(now, hoverAgent, waits.find(s => s && s.who === hoverAgent));
     }   // overlaysOn
     // FLOOR-STATS OVERLAY REMOVED (2026-07-09 decision): the YIELD/RUNS/CACHE/SLAG/THRU/DWELL box no
@@ -8626,9 +8626,9 @@ const World = (() => {
     const duplicate = key && bodies.filter(b => String(b.name || '').trim().toUpperCase() === key).length > 1;
     return duplicate ? raw + ' [' + String(who.id || who.agentId || '') + ']' : raw;
   }
+  function drawCrewTags() { if (typeof CrewTags !== 'undefined' && CrewTags.enabled()) { const d = window.devicePixelRatio || 1; CrewTags.draw(ctx, d, [agent].concat(crew), b => ({ x: (bodyPosX(b) * scale + panX) / d, y: ((b.visTopPy != null ? b.visTopPy : bodyPosY(b) - 15) * scale + panY) / d }), scale / d, id => typeof StationUI !== 'undefined' && StationUI.isAgentRunning(id), hoverAgent); } }
   function drawNameplate(now, who, wait) {
-    who = who || agent;
-    if (!cache || !who) return;
+    if (!cache || !(who = who || agent)) return;
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
     const Wc = cv.width / dpr, Hc = cv.height / dpr;
