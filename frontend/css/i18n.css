@@ -11,3 +11,12 @@ body.i18n-ar :is(.tb-link-copy, .tb-lbl, .tb-val)[data-ar], body.i18n-ar .tb-lin
 body.i18n-ar .tb-link-copy { line-height: 1; }
 body.i18n-ar #screen-game :is(#left, #chat-panel) > h3 [data-ar]:not(.comms-session), body.i18n-ar #screen-game :is(#left, #chat-panel) > h3[data-ar] { font-size: 15px !important; }
 body.i18n-ar .comms-session[data-ar] { letter-spacing: 0 !important; text-indent: 0 !important; }
+/* ---- right to left (app/rtl.js mirrors the style sheets) ---- */
+/* placed by a script from the window's left edge: the mirrored rule must not pull at its right side too */
+[dir="rtl"] :is([style^="left:"], [style*=" left:"]) { right: auto !important; }
+/* the floor, code and what people type or agents write keep the direction of their own letters */
+[dir="rtl"] :is(#stage-wrap, canvas, pre, code, kbd, .xterm) { direction: ltr; }
+[dir="rtl"] :is(.cmsg-body p, .cmsg-body li, .cmsg-body td, .cmsg-body th, .cmsg-body h1, .cmsg-body h2, .cmsg-body h3, .cmsg-body h4) { unicode-bidi: plaintext; text-align: start; }
+[dir="rtl"] :is(pre, code) { unicode-bidi: isolate; text-align: left; }
+/* icons that point along the line of reading */
+[dir="rtl"] :is(#chat-send svg, #crew-hide) { transform: scaleX(-1); }

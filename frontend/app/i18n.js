@@ -7,7 +7,7 @@
    The rest of the app must not notice. Code that reads a label back (textContent, nodeValue, innerHTML, getAttribute) gets the English it wrote, so a
    comparison or a check on a label works the same in both languages.
 
-   The layout stays left to right; only the direction of each translated text changes (css/i18n.css). The choice is kept in the
+   The page is laid out right to left by rtl.js, and each text keeps the direction of its own letters (css/i18n.css). The choice is kept in the
    browser under the key the COMPANY window and the side view already use, and `starnet-lang` tells them when it changes. */
 'use strict';
 const I18n = (() => {
@@ -99,15 +99,16 @@ const I18n = (() => {
   const saved = () => { try { const v = localStorage.getItem(KEY); if (v === 'ar' || v === 'en') return v; } catch (_) { /* no storage: the browser's language */ } return /^ar\b/i.test(navigator.language || '') ? 'ar' : 'en'; };
   const lang = () => (on ? 'ar' : 'en');
   function label() { if (!key) return; key.textContent = on ? 'EN' : 'ع'; key.lang = on ? 'en' : 'ar'; const t = on ? 'Switch to English' : 'التبديل إلى العربية'; key.setAttribute('aria-label', t); key.setAttribute('data-tip', t); }
-  // the word list is in two files; the second adds to the first
+  // the word list is in three files; each adds to the one before
   const file = src => new Promise((done, bad) => { const s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = () => { s.remove(); bad(new Error(src)); }; document.head.append(s); });
-  const load = () => words ? Promise.resolve(true) : file('app/i18n-ar.js').then(() => file('app/i18n-ar2.js')).then(() => { _use(window.STARNET_AR, window.STARNET_AR_RULES); return !!words; }).catch(() => false);
+  const load = () => words ? Promise.resolve(true) : file('app/i18n-ar.js').then(() => file('app/i18n-ar2.js')).then(() => file('app/i18n-ar3.js')).then(() => { _use(window.STARNET_AR, window.STARNET_AR_RULES); return !!words; }).catch(() => false);
   async function apply(next) {
     if (next === 'ar') {
       if (on || !(await load()) || wanted !== 'ar') return;
       patch(); on = true; paint(document.body); watch = watch || new MutationObserver(seen);
       watch.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ATTRS, subtree: true });
     } else if (on) { watch.takeRecords(); watch.disconnect(); restore(); on = false; }
+    if (typeof Rtl !== 'undefined') Rtl.set(on);
     document.documentElement.lang = lang(); document.body.classList.toggle('i18n-ar', on); label();
   }
   function _use(list, more) { words = list || null; rules = (more || []).map(([re, out]) => [new RegExp('^' + re + '$'), out]); }

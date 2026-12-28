@@ -469,7 +469,7 @@
       const s = all[i + 1];
       l.hidden = !s || s.w < w + 6;
       if (l.hidden) return;
-      l.style.left = ((s.w - w) / z + 5) + 'px';
+      l.style.insetInlineStart = ((s.w - w) / z + 5) + 'px';
       l.classList.toggle('crew-stop-at', s.w === next.w);
     });
   }
@@ -524,11 +524,13 @@
     moveRaf = 0;
     if (pendingW != null) { setW(Math.max(WMIN, Math.min(full(), pendingW))); pendingW = null; }
   }
+  // the panel's own edge is the window's left one, and the right one when the page reads from the right (rtl.js)
+  const fromEdge = e => (typeof Rtl !== 'undefined' && Rtl.on()) ? window.innerWidth - e.clientX : e.clientX;
   seam.addEventListener('pointerdown', e => {
     if (e.button) return;
     cancelAnimationFrame(anim);
     const w = width();
-    dragging = true; moved = false; downX = e.clientX; grab = e.clientX - w; pendingW = null;
+    dragging = true; moved = false; downX = e.clientX; grab = fromEdge(e) - w; pendingW = null;
     document.body.classList.add('col-resizing');
     seam.classList.add('crew-held');
     try { seam.setPointerCapture(e.pointerId); } catch (_) {}
@@ -543,7 +545,7 @@
     if (!dragging) return;
     if (Math.abs(e.clientX - downX) > 3) moved = true;
     if (!moved) return;
-    pendingW = e.clientX - grab;
+    pendingW = fromEdge(e) - grab;
     if (!moveRaf) moveRaf = requestAnimationFrame(flushMove);
     e.preventDefault();
   });

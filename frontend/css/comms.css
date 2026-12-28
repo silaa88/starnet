@@ -191,7 +191,7 @@ body.glass-demo :is(#chat-log, #gc-log) .cmsg.user  + .cmsg.user  > .cmsg-head {
   display: block; margin: 0; padding: 6px 36px 6px 9px; white-space: pre; overflow-x: auto;
   font-family: inherit; font-size: 13.5px; color: var(--ph-bright);
   background: rgba(var(--ph-rgb),.07); border: 1px solid var(--ph-faint);
-  border-left: 2px solid var(--ph-dim); border-radius: 4px;
+  border-inline-start: 2px solid var(--ph-dim); border-radius: 4px;
 }
 .cmsg .body .md-pre::-webkit-scrollbar { height: 7px; }
 .cmsg .body .md-pre::-webkit-scrollbar-thumb { background: var(--ph-faint); border-radius: 4px; }

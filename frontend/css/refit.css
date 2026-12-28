@@ -154,7 +154,7 @@
 .trg-form {
   display: flex; flex-direction: column; gap: 2px;
   margin: 4px 0 2px; padding: 7px 9px 9px;
-  border: 1px solid var(--ph-dim); border-left: 2px solid var(--ph); border-radius: var(--r-sm, 4px);
+  border: 1px solid var(--ph-dim); border-inline-start: 2px solid var(--ph); border-radius: var(--r-sm, 4px);
   background: rgba(0, 0, 0, .28);
 }
 .trg-form-k { font-size: 10.5px; letter-spacing: 2px; color: var(--ph-dim); text-transform: uppercase; margin-top: 3px; }

@@ -9,7 +9,7 @@ body {
 }
 body #chat-panel .cmsg:is(.turnin,.nudge,.consent) {
   min-width: 0; margin: 12px 0; padding: 16px;
-  border: 1px solid var(--beat-edge); border-left-color: rgba(var(--gold-rgb), .55);
+  border: 1px solid var(--beat-edge); border-inline-start-color: rgba(var(--gold-rgb), .55);
   border-radius: 10px; background: var(--beat-face);
   box-shadow: inset 0 1px 0 var(--beat-light), 0 4px 16px rgba(0,0,0,.18);
   color: var(--text); text-shadow: none; letter-spacing: .15px;
@@ -235,7 +235,7 @@ body #chat-panel .cmsg.tb-read .tb-read-in {
 }
 body #chat-panel .cmsg.tb-read {
   margin: 12px 0; padding: 16px; min-width: 0;
-  border: 1px solid var(--beat-edge); border-left-color: var(--ph);
+  border: 1px solid var(--beat-edge); border-inline-start-color: var(--ph);
   border-radius: 10px; background: var(--beat-face);
   box-shadow: inset 0 1px 0 var(--beat-light), 0 4px 16px rgba(0,0,0,.18);
 }
@@ -299,7 +299,7 @@ body #chat-panel .receipts .receipt-veto:focus-visible { outline: 2px solid var(
 body #chat-panel .receipts .receipt-item.vetoed .receipt-text { color: var(--text); }
 /* Follow-up context uses the same wells and controls as task understanding. */
 body .task-conversation {
-  min-width: 0; padding: 16px; margin: 12px 0; border: 1px solid var(--beat-edge); border-left-color: var(--gold);
+  min-width: 0; padding: 16px; margin: 12px 0; border: 1px solid var(--beat-edge); border-inline-start-color: var(--gold);
   border-radius: 10px; background: var(--beat-face); color: var(--text); text-shadow: none;
   box-shadow: inset 0 1px 0 var(--beat-light), 0 4px 16px rgba(0,0,0,.18); overflow-wrap: anywhere;
 }
@@ -420,7 +420,7 @@ body .toast .toast-lamp { font-size: var(--sn-type-meta); }
    ============================================================ */
 body #chat-panel #chat-log > .dg-line {
   min-width: 0; margin: 10px 0 12px; overflow: hidden;
-  border: 1px solid var(--beat-edge); border-left: 2px solid rgba(var(--ph-rgb), .55); border-radius: 10px;
+  border: 1px solid var(--beat-edge); border-inline-start: 2px solid rgba(var(--ph-rgb), .55); border-radius: 10px;
   background: var(--beat-face); box-shadow: inset 0 1px 0 var(--beat-light), 0 4px 16px rgba(0,0,0,.18);
   color: var(--text); text-shadow: none;
 }

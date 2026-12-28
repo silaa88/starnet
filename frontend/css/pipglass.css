@@ -409,7 +409,7 @@ body.glass-demo:not(.hud-mode) :is(#chat-log, #gc-log) .cmsg .body .md-pre-wrap 
 body.glass-demo:not(.hud-mode) :is(#chat-log, #gc-log) .cmsg .body .md-pre {
   white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden;
   padding: 10px 42px 10px 12px; font-size: 14px; line-height: 1.45;
-  background: rgba(0, 0, 0, .3); border: 1px solid rgba(var(--ph-rgb), .22); border-left: 2px solid var(--ph-dim); border-radius: 8px;
+  background: rgba(0, 0, 0, .3); border: 1px solid rgba(var(--ph-rgb), .22); border-inline-start: 2px solid var(--ph-dim); border-radius: 8px;
 }
 body.glass-demo:not(.hud-mode) :is(#chat-log, #gc-log) .cmsg .body .md-copy { top: 7px; right: 7px; }
 /* tables and lists */
@@ -426,7 +426,7 @@ body.glass-demo:not(.hud-mode) :is(#chat-log, #gc-log) .cmsg .body .md-list li::
    ============================================================ */
 body.glass-demo:not(.hud-mode) #chat-panel .cmsg:is(.turnin, .nudge, .consent) {
   border-radius: 5px; padding: 13px 15px;
-  border: 1px solid rgba(var(--ph-rgb), .2); border-left: 2px solid rgba(var(--gold-rgb), .62);
+  border: 1px solid rgba(var(--ph-rgb), .2); border-inline-start: 2px solid rgba(var(--gold-rgb), .62);
   background: var(--cg-card); box-shadow: none;
 }
 body.glass-demo:not(.hud-mode) #chat-panel :is(.cmsg.turnin, .cmsg.nudge, .cmsg.consent) .consent-btn,
@@ -1426,7 +1426,7 @@ body.glass-demo:not(.hud-mode) #screen-game #topbar .widget-rail .wg-add:is(:hov
    ============================================================ */
 /* toast */
 body.glass-demo:not(.hud-mode) #toast-stack .toast {
-  border: 1px solid rgba(var(--ph-rgb), .3); border-left: 2px solid var(--sev); border-radius: 2px;
+  border: 1px solid rgba(var(--ph-rgb), .3); border-inline-start: 2px solid var(--sev); border-radius: 2px;
   background: linear-gradient(var(--panel2), var(--panel2)), var(--bg); box-shadow: 0 8px 22px rgba(0, 0, 0, .55);
 }
 body.glass-demo:not(.hud-mode) #toast-stack .toast-lamp { background: none; box-shadow: none; color: var(--sev); font-size: 15px; animation: none; }
