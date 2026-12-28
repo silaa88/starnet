@@ -272,4 +272,4 @@ function openCompany(h) {
     } });
 }
 
-module.exports = { makeCompany, openCompany, makeAdmission, makeSlot, cleanOrg, parseAmount, rankOf, PRIORITIES, CEO };
+module.exports = { makeCompany, openCompany, makeAdmission, makeSlot, cleanOrg, parseAmount, realDay, line, rankOf, PRIORITIES, CEO };

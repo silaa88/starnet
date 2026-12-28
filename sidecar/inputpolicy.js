@@ -290,7 +290,7 @@ function enforceSyntheticOnly(resolved, remoteDesktopAuthorized) {
    manual.read) its prompt tells it to call. Named, never derived ("every family without a row"): that would fail
    OPEN for 'code' (execute + consent, the SECURITY STOPGAP in tools/builtin/code.js) and 'apps' (deferred write
    tools), which a restricted routine deliberately does NOT keep — and for any family added later. */
-const TOOLSET_FREEBIES = new Set(['quest', 'toolsearch', 'taskplan', 'deliverable', 'stationinfo', 'routinescratch']);
+const TOOLSET_FREEBIES = new Set(['quest', 'toolsearch', 'taskplan', 'deliverable', 'stationinfo', 'routinescratch', 'companywork']);
 
 /* Per-run toolsets are attenuation only: null preserves the station grant, while an explicit array
    intersects it. Compute and the TOOLSET_FREEBIES above are not toggleable tool families. */

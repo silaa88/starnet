@@ -4,11 +4,13 @@
      GET  /api/company/report?days=N   runs, model spend and recorded money per department (1, 7, 30; else everything)
      GET  /api/company/books           the entries, newest first
      POST /api/company/books           { kind, amount, currency, date, departmentId, reference, note }
-     POST /api/company/books/void      { id, reason } */
+     POST /api/company/books/void      { id, reason }
+     GET  /api/company/work            projects, tasks, approvals, shared notes, meetings and expected money
+     POST /api/company/work            { do, ... } one change by the Commander (WORK below names each) */
 'use strict';
 
 function makeCompanyRoutes(deps) {
-  const { company, admission, gate, runTable, runStore, ledger, redact, readBody, deskGate, roster } = deps;
+  const { company, work, admission, gate, runTable, runStore, ledger, redact, readBody, deskGate, roster } = deps;
   const send = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
   async function bodyOf(req, res, max) {
     let b;
@@ -45,7 +47,21 @@ function makeCompanyRoutes(deps) {
     try { answer(res, fn(clean)); }
     catch (_) { send(res, 507, { ok: false, error: 'the entry could not be saved to disk, so it was not recorded' }); }
   };
+  // what the Commander does from the station page. An agent has no way in here: its own door is the company_work tool
+  const WORK = { project: b => work.createProject('commander', b), project_edit: b => work.updateProject('commander', b), decision: b => work.addDecision('commander', b),
+    task: b => work.createTask('commander', b), task_edit: b => work.updateTask('commander', b), review: b => work.review('commander', b), answer: b => work.answer(b),
+    note: b => work.addNote('commander', b), note_judge: b => work.judgeNote(b), expect: b => work.expect(b), expect_close: b => work.closeExpected(b), target: b => work.setTarget(b) };
+  async function change(req, res) {
+    const body = await bodyOf(req, res, 16384); if (!body) return;
+    if (!Object.prototype.hasOwnProperty.call(WORK, body.do)) return send(res, 400, { ok: false, error: 'no such action' });
+    const clean = {}; for (const [k, v] of Object.entries(body)) if (k !== 'taintedBy') clean[k] = typeof v === 'string' ? redact(v) : v;   // a pasted key never reaches the file
+    const asked = body.do === 'answer' && body.verdict === 'approve' ? work.raw().approvals.find(a => a.id === String(body.id).toUpperCase()) : null;
+    if (asked && asked.tool && asked.status === 'waiting' && !deskGate(req, res, 'company-approve', asked.id, { by: asked.by, tool: asked.tool, title: asked.title, detail: asked.detail.slice(0, 600) })) return;
+    try { answer(res, WORK[body.do](clean)); } catch (_) { send(res, 507, { ok: false, error: 'the change could not be saved to disk, so it was not made' }); }
+  }
   return { routes: [
+    { m: 'GET', exact: '/api/company/work', h: (_req, res) => send(res, 200, work.view()) },
+    { m: 'POST', exact: '/api/company/work', h: change },
     { m: 'GET', exact: '/api/company', h: status },
     { m: 'POST', exact: '/api/company/org', h: saveOrg },
     { m: 'GET', qsplit: '/api/company/report', h: report },

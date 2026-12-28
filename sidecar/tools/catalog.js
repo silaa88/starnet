@@ -57,6 +57,7 @@ const FACTORIES = [
   ['makeStationControlTools', () => b('station-control.js').makeStationControlTools({ station: {}, route: noop, surface: 'autonomous' })],
   ['makeRoutineTools', () => b('routines.js').makeRoutineTools({ roster: () => ({}) })],
   ['makeLoopTools', () => b('loops.js').makeLoopTools({})],
+  ['makeCompanyWorkTool', () => b('company-work.js').makeCompanyWorkTool({ work: {}, run: {} })],
   ['makeCommsTools', () => b('comms.js').makeCommsTools({ listTargets: () => [], sendTo: noop })]
 ];
 const FACTORY_NAMES = Object.freeze(FACTORIES.map(f => f[0]));

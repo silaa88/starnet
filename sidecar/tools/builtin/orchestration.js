@@ -1187,7 +1187,8 @@
                 // (its words ride the tool description: "list it in its files" — the tool-schema byte budget, payload.budget)
                 files: { type: 'array', items: { type: 'string' } },
                 // THE COMPANY (sidecar/company.js): only a station with departments has a waiting line to order
-                ...(deps.companyPriorities ? { priority: { type: 'string', enum: deps.companyPriorities } } : {})
+                ...(deps.companyPriorities ? { priority: { type: 'string', enum: deps.companyPriorities } } : {}),
+                ...(deps.taskGate ? { taskId: { type: 'string', description: 'The company_work task this worker does' } } : {})
               }
             }
           },
@@ -1237,6 +1238,8 @@
           const session = String((w && w.session) || '').trim().slice(0, 80);
           if (!ID_RE.test(aid)) return { agentId: aid, error: 'invalid agentId' };
           if (aid === leadId) return { agentId: aid, error: 'cannot delegate to yourself' };
+          const taskId = deps.taskGate ? String((w && w.taskId) || '').trim().slice(0, 12) : '', taskNo = taskId ? deps.taskGate(taskId, aid) : '';
+          if (taskNo) return { agentId: aid, error: taskNo };
           if (!crew.has(aid) && deps.departmentLead) return { agentId: aid, error: 'not in your department: you may delegate only to your own ' + deps.departmentLead + ' team. Tell the lead which department this belongs to.' + crewIdsHint(crew, leadId) };
           if (!crew.has(aid)) return { agentId: aid, error: 'no such live worker — summon them first, or check the agentId against YOUR TEAM.' + crewIdsHint(crew, leadId) };
           const contract = resultSchemaOf(w && w.resultSchema);
@@ -1246,7 +1249,7 @@
           if (builder && !canLendBuilder(ctx)) return { agentId: aid, error: 'builder:true needs the station builder in YOUR run, and it is not granted here: dispatch this worker without builder, or do the floor change yourself' };
           const scope = hostScopeOf(w);
           if (scope.error) return { agentId: aid, error: scope.error };
-          return { agentId: aid, prompt: String((w && w.prompt) || ''), context: handoffContext(w && w.context), ident: crew.get(aid), session: session, resultSchema: contract.schema, builder, bounded: !!(w && w.bounded === true), onlyHost: scope.host, priority: String((w && w.priority) || ''),
+          return { agentId: aid, prompt: String((w && w.prompt) || ''), context: handoffContext(w && w.context), ident: crew.get(aid), session: session, resultSchema: contract.schema, builder, bounded: !!(w && w.bounded === true), onlyHost: scope.host, priority: String((w && w.priority) || ''), taskId,
             files: Array.isArray(w && w.files) ? w.files.map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, 64) : [] };
         });
         // Check before granting files, filing child conversations or issuing a background handle.
@@ -1380,7 +1383,7 @@
               signal: ac ? ac.signal : parentSignal,   // own controller when this worker has a wall clock (see above)
               runId: workerRunId, trigger: 'directive', surface: 'autonomous',
               parentRunId: ctx && ctx.runId, delegatedBy: (ctx && ctx.agentId) || '',
-              priority: job.priority || undefined, task: job.prompt,   // the company's waiting line, and what the station shows this worker doing
+              priority: job.priority || undefined, taskId: job.taskId || undefined, task: (job.taskId && deps.taskTitle(job.taskId)) || job.prompt,   // the company's waiting line, and what the station shows this worker doing
               // SESSION TARGETING: the run host files a run under its streamId (runStore.record + the durable
               // transcript) and scopes its working memory to that stream. Absent -> undefined, byte-identical to
               // the pre-2026-07-30 call. This is the DURABLE half; deliverToSession is the visible one.
@@ -1438,7 +1441,7 @@
                   { role: 'user', content: '[STRUCTURED RESULT REPAIR] The prior result failed host validation:\n- ' + errors.slice(0, 20).join('\n- ') + '\nReturn ONLY strict JSON matching: ' + JSON.stringify(job.resultSchema) }],
                 agentId: job.agentId, isTask: true, emit: o2.emit || childEmit,
                 signal: ac ? ac.signal : parentSignal, runId: repairRunId, trigger: 'directive', surface: 'autonomous',
-                parentRunId: ctx && ctx.runId, delegatedBy: (ctx && ctx.agentId) || '', streamId: job.streamId || undefined,
+                parentRunId: ctx && ctx.runId, delegatedBy: (ctx && ctx.agentId) || '', streamId: job.streamId || undefined, taskId: job.taskId || undefined,
                 sessionTitle: job.streamId ? (job.sessionTitle || job.session || '') : undefined,
                 dispatchDelivery: { state: 'internal' },
                 consent: ctx && ctx.consent, extraObjects: WORKER_KIT,
