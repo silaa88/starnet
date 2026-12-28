@@ -34,8 +34,19 @@ const AgentPortraits = (() => {
     });
     cache.set(key, promise); return promise;
   }
+  /* In the side view the crew looks different (app/orbit): it hands out its own pictures while it is on, null otherwise. */
+  const other = (a, part) => typeof Orbit !== 'undefined' && Orbit.picture ? Orbit.picture(a, part) : null;
+  const painted = new WeakMap();   // img -> its agent, to paint it again when the look changes
+  function repaint() { document.querySelectorAll('img[data-portrait-set]').forEach(img => { const a = painted.get(img); if (a) paint(img, a); }); }
   function paint(img, agent) {
     if (!img) return;
+    painted.set(img, agent);
+    const face = other(agent, 'face');
+    if (face) {
+      delete img.dataset.portraitFinish;
+      if (img.dataset.portraitSet !== 'orbit:' + agent.id) { img.dataset.portraitSet = 'orbit:' + agent.id; img.src = face; }
+      img.hidden = false; return;
+    }
     const skins = typeof DATA !== 'undefined' ? DATA.SKINS : null;
     const skin = agent && skins && ((agent.id === 'ULTRON' && skins.ultron) || skins[agent.skin] || skins[DATA.DEFAULT_SKIN]);
     const set = skin && skin.set;
@@ -62,6 +73,7 @@ const AgentPortraits = (() => {
      the bounds — callers copy what they need before the next call reuses it. */
   let buf = null;
   function renderBody(a, nowMs) {
+    const o = other(a, 'body'); if (o) return { canvas: o, minX: 0, minY: 0, sw: o.width, sh: o.height };
     if (!a || typeof SPRITES !== 'object' || !SPRITES || !SPRITES.ready || !SPRITES.isSkinReady(skinId(a))) return null;
     const BW = 220, BH = 220;
     if (!buf) buf = document.createElement('canvas');
@@ -119,6 +131,7 @@ const AgentPortraits = (() => {
   const pending = new Map();   // body key -> agent (a skin still loading)
   let retryTimer = 0, retries = 0;
   function bodyKey(a) {
+    if (other(a, 'body')) return 'orbit.' + String(a.id).replace(/[^\w.-]/g, '_');
     const key = String(skinId(a) || (typeof DATA !== 'undefined' && DATA.DEFAULT_SKIN) || 'default').replace(/[^\w.-]/g, '_');
     const variant = finish(typeof DATA !== 'undefined' && DATA.SKINS?.[key]?.set, a);
     return variant < 0 ? key : key + '.' + variant;
@@ -223,6 +236,6 @@ const AgentPortraits = (() => {
       if (pending.size) schedule(); else retries = 0;
     }, Math.min(2000, 150 * (retries + 1)));
   }
-  return { paint, renderBody, thumbHTML, fitPlan, _thumbKeys: () => Array.from(thumbs.keys()) };
+  return { paint, repaint, renderBody, thumbHTML, fitPlan, _thumbKeys: () => Array.from(thumbs.keys()) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AgentPortraits;

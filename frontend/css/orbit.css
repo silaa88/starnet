@@ -1,0 +1,118 @@
+/* SIDE VIEW (app/orbit/*): the picture over the classic floor, its map, room list and agent card. */
+.orbit-view { position: absolute; inset: 0; z-index: 4; overflow: hidden; border-radius: inherit; font: 17px/1.25 "VT323", "Segoe UI", Tahoma, sans-serif; color: #e8edff; }
+.orbit-view[hidden], .orbit-view [hidden], .orbit-switch[hidden] { display: none !important; }
+.orbit-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; image-rendering: pixelated; }
+#stage-wrap.orbit-shown > :is(#stage, #room-picker, #room-back) { visibility: hidden; }
+#stage-wrap.orbit-shown::before { display: none; }
+#stage-wrap.orbit-shown > .cam-hud { z-index: 5; }
+.orbit-view :is(button, select), .orbit-switch { font: inherit; color: #e8edff; background: rgba(16, 20, 58, .9); border: 1px solid #4a57a0; border-radius: 6px; cursor: pointer; }
+.orbit-view :is(button, select):hover, .orbit-switch:hover { background: #2b357c; border-color: #8f9cf0; }
+.orbit-view :is(button, select):focus-visible, .orbit-switch:focus-visible { outline: 2px solid #8fe4ff; outline-offset: 1px; }
+.orbit-bar { position: absolute; top: 10px; inset-inline: 10px; display: flex; gap: 6px; pointer-events: none; }
+.orbit-bar > * { pointer-events: auto; height: 34px; }
+.orbit-pick { flex: 0 1 260px; min-width: 0; padding: 0 8px; }
+.orbit-lang { padding: 0 10px; margin-inline-start: auto; white-space: nowrap; }
+/* the map keeps the building's own left and right in both languages */
+.orbit-map { position: absolute; left: 10px; top: 54px; display: grid; grid-template-columns: 26px 26px; gap: 2px; padding: 5px; background: rgba(12, 15, 46, .82); border: 1px solid #3a4688; border-radius: 8px; direction: ltr; }
+.orbit-map .orbit-cell { position: relative; height: 17px; padding: 0; border-radius: 3px; border-color: transparent; background: #28316c; overflow: hidden; }
+.orbit-cell i { position: absolute; inset: auto 0 0; height: 3px; background: var(--c); opacity: .75; }
+.orbit-cell b { position: relative; display: block; font-size: 15px; line-height: 14px; font-weight: 400; }
+.orbit-map .orbit-cell.busy { background: #2f6fa0; }
+.orbit-map .orbit-cell.asks { background: #ffcf7a; color: #1a1436; }
+.orbit-map .orbit-cell.here { border-color: #fff; }
+.orbit-zoom { position: absolute; left: 10px; bottom: 54px; display: grid; gap: 4px; }
+.orbit-zoom button { width: 34px; height: 34px; padding: 0; font-size: 22px; line-height: 1; }
+.orbit-switch { position: absolute; left: 10px; bottom: 12px; z-index: 6; height: 34px; padding: 0 12px; font: 17px/1 "VT323", "Segoe UI", Tahoma, sans-serif; }
+.orbit-card { position: absolute; right: 10px; top: 54px; width: min(300px, calc(100% - 90px)); display: flex; gap: 10px; padding: 10px; background: rgba(15, 19, 56, .94); border: 1px solid #5664b8; border-radius: 10px; box-shadow: 0 8px 24px rgba(4, 5, 22, .5); }
+.orbit-face { flex: none; align-self: flex-start; max-width: 84px; height: auto; image-rendering: pixelated; }
+.orbit-text { min-width: 0; flex: 1; }
+.orbit-text header { display: flex; align-items: center; gap: 6px; }
+.orbit-text h4 { margin: 0; flex: 1; font: 24px/1 "VT323", "Segoe UI", Tahoma, sans-serif; color: #fff; letter-spacing: 1px; text-align: start; text-shadow: none; }
+.orbit-text p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.orbit-text .orbit-x { width: 28px; height: 28px; font-size: 22px; line-height: 1; padding: 0; }
+.orbit-dept { color: #aab8f0; font-size: 15px; }
+.orbit-state { display: inline-block; padding: 1px 8px; border-radius: 5px; background: #2a3472; }
+.orbit-state.work { background: #1f5f88; color: #d8f6ff; }
+.orbit-state.ask { background: #ffcf7a; color: #1a1436; }
+.orbit-state:is(.team, .queue) { background: #4a3f98; }
+.orbit-task { color: #cfe6ff; max-height: 5em; overflow: auto; }
+.orbit-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.orbit-row button { padding: 5px 9px; }
+.orbit-row .hot { background: #ffcf7a; border-color: #ffe2ac; color: #1a1436; }
+#screen-game.cinema .orbit-bar { top: 64px; }
+#screen-game.cinema .orbit-map { top: 108px; }
+#screen-game.cinema .orbit-card { top: 108px; }
+@media (max-width: 600px) { .orbit-card { top: auto; bottom: 56px; right: 10px; width: calc(100% - 66px); } .orbit-face { max-width: 60px; } .orbit-map .orbit-cell { height: 20px; } }
+
+/* a low stage (a phone): the room list does what the map does */
+.orbit-view.low .orbit-map { display: none; }
+.orbit-view.low .orbit-card { top: 8px; bottom: auto; max-height: calc(100% - 16px); overflow: auto; z-index: 2; }
+
+/* THE CALM SHELL. With the side view the polished metal gives way to flat navy panels with a thin cyan-violet line.
+   Only surfaces change here: every control keeps its place, size and function, and CLASSIC VIEW brings the metal back. */
+body.orbit.theme-amber {
+  --ph: #a9b6ff; --ph-bright: #edf0ff; --ph-dim: #6a78c8; --ph-faint: #171c46; --ph-glow: rgba(150, 165, 255, .4);
+  --ph-rgb: 156, 170, 255; --ph-bright-rgb: 226, 232, 255; --ph-glow2: rgba(150, 165, 255, .1);
+  --ink: #12163f; --text: #d5dcfb; --bg: #0c0f30; --panel: rgba(20, 25, 66, .96); --panel2: #161b4a;
+}
+html body.vx.orbit:not(.hud-mode):not(.vx-b) {
+  --o-panel: linear-gradient(180deg, #232b66, #1a2052);
+  --o-key: linear-gradient(180deg, #46539f, #333e84);
+  --o-line: #5d6cc0;
+  --vx-ink: #f0f3ff; --vx-ink2: #dfe5ff; --vx-ink-hi: transparent; --vx-ink-hot: #fff;
+  --silver-flash: #8fa0ec; --silver-pale: #5b69b8; --silver-tint: #4a57a4; --silver-band: #3d4a94; --silver-deep: #2c3674; --silver-shade: #232b62;
+  --silver-sky: linear-gradient(180deg, #252e6b, #1b2155);
+  --silver-roll: linear-gradient(transparent, transparent);
+  --silver-edge: inset 0 0 0 1px #4553a4, 0 1px 3px rgba(5, 7, 28, .6);
+  --silver-button: var(--o-key);
+  --silver-bevel: inset 0 0 0 1px #7282d8, 0 1px 2px rgba(5, 7, 28, .6);
+  --silver-stops: rgba(160, 200, 255, .16) 0, transparent;
+  --silver-brass: var(--o-key);
+  --vx-knob: var(--o-key); --vx-knob-hot: linear-gradient(180deg, #6675cc, #4a58aa);
+  --vx-seat: linear-gradient(180deg, #2b3576, #20285f); --vx-seat-shadow: inset 0 0 0 1px #4553a4;
+  --vx-capsule: var(--o-key); --vx-capsule-hot: linear-gradient(180deg, #6675cc, #4a58aa); --vx-capsule-shadow: inset 0 0 0 1px #7282d8;
+  --vx-black: #0f1338; --vx-lcd: linear-gradient(180deg, #121744, #0f1339); --vx-lcd-shadow: inset 0 0 0 1px #323d85;
+  --vx-well: #10143c; --vx-well-shadow: inset 0 0 0 1px #3d4994;
+
+  --vx-cap: linear-gradient(180deg, #2f3a80, #262f6c); --vx-cap-hot: linear-gradient(180deg, #46539f, #38448a); --vx-cap-shadow: inset 0 0 0 1px #4a58aa;
+  --vx-cap-on-raw: linear-gradient(180deg, #a9e4f8, #7fc4f0); --vx-cap-on: var(--vx-cap-on-raw); --vx-cap-on-shadow: inset 0 0 0 1px #d8f4ff;
+  --vx-lip2: 0 0 0 1px transparent; --vx-lip3: var(--vx-lip2); --vx-lip4: var(--vx-lip2);
+
+  & #screen-game {
+    --deck-plate: var(--o-key); --deck-plate-shadow: var(--silver-bevel); --deck-channel: linear-gradient(#151a49, #151a49); --deck-rim: inset 0 0 0 1px #3d4994;
+    --deck-dial-shadow: inset 0 0 0 1px #7282d8; --deck-screen: #dfe6ff; --deck-muted: #a5b1e6; --deck-print: 0 0 transparent;
+  }
+  & #screen-game #left.cf-on {
+    --cf-rim: #46549f; --cf-rim-top: #46549f; --cf-rim-foot: #46549f; --cf-ground: #1c2359; --cf-metal: linear-gradient(transparent, transparent); --cf-type: #e6ebff;
+    & #cf-stack { --cf-rim: #46549f; --cf-rim-top: #46549f; --cf-rim-foot: #46549f; --cf-ground: #1c2359; --cf-metal: linear-gradient(transparent, transparent); --cf-type: #e6ebff; }
+    & #cf-stack #crew > .crew-row { box-shadow: inset 0 0 0 1px var(--cf-rim) !important; }
+    & #crew .crew-portrait { border: 2px solid #6b7bd0; background: radial-gradient(circle at 50% 35%, #4b5bb0, #252e6d); box-shadow: none; }
+    & #crew .crew-portrait::after { content: none; }
+    & #crew .crew-portrait > .dot { box-shadow: 0 0 0 2px #1c2359; }
+  }
+  & #screen-game :is(#left > h3, #chat-panel > h3) { background: #151a49; box-shadow: inset 0 0 0 1px #3d4994; }
+  & #screen-game #chat-panel .chat-editline button { box-shadow: inset 0 0 0 1px #d8f4ff; }
+  & #screen-game #bottombar#bottombar .bb-group > .bb-grp { color: #f0f3ff; opacity: 1; }
+  & #screen-game #bottombar#bottombar .bb-group > .bb-grp .bb-gi { color: #b9e6ff; }
+  & #screen-game #bottombar#bottombar .bb-group.open > .bb-grp { color: #12163f; background: var(--vx-cap-on-raw); }
+
+  & #screen-game :is(#ws-search, .con-search-in, .comms-portrait, .ag-portrait-well, .stat-cell) { box-shadow: inset 0 0 0 1px #46549f; }
+  & #screen-game.active #terms .term:not(.pw) :is(.con-search-in, .ag-portrait-well, .stat-cell) { box-shadow: inset 0 0 0 1px #46549f; background: #141949; }
+  & #screen-game.active #chat-panel #chat-send { box-shadow: inset 0 0 0 1px #d8f4ff; }
+  & #screen-game #bottombar#bottombar .bb-group::before { background: #151a49; box-shadow: inset 0 0 0 1px #3d4994; }
+  & #screen-game #bottombar#bottombar .bb-group > .bb-grp:is(.active, [aria-expanded=true]), & #screen-game #bottombar#bottombar .bb-group > .bb-grp:is(.active, [aria-expanded=true]) * { color: #12163f !important; text-shadow: none; }
+  & #screen-game.active:not(.cinema) #stage-wrap .cam-hud::after { content: none; }
+
+  & #screen-game.active, & :is(#screen-boot, #screen-splash) { background: radial-gradient(ellipse 90% 70% at 50% 0%, #242a68, transparent), #12163f; }
+  & #screen-game :is(#topbar, #bottombar) { background: var(--o-panel); box-shadow: inset 0 0 0 1px #3c4892; }
+  & #screen-game :is(#left, #chat-panel) > .silver-rim { display: none; }
+  /* the three housings and every window: one thin rounded line */
+  & #screen-game :is(#left, #chat-panel)::after, & .term:not(.pw)::after, & #screen-game:not(.cinema) #stage-wrap::after {
+    border: 2px solid var(--o-line); border-image: none; border-radius: 14px; filter: none; box-shadow: none; background: none; -webkit-mask-box-image: none; -webkit-mask: none; mask: none;
+  }
+  & #screen-game :is(#left, #chat-panel)::before { background: linear-gradient(180deg, #171c4e, #111540); border-radius: 12px; box-shadow: none; }
+  & #screen-game.active:not(.cinema) #stage-wrap .cam-hud::before, & #screen-game.active:not(.cinema) #stage-wrap .cam-hud::after { display: none; }
+  & #screen-game :is(.crew-resizer, .col-resizer) { background: none; filter: none; box-shadow: none; }
+  & #screen-game :is(.crew-resizer, .col-resizer)::before { content: none; }
+  & #screen-game :is(.crew-resizer, .col-resizer) .col-resizer-grip { background: #6f7fd6; box-shadow: none; }
+}
