@@ -99,7 +99,9 @@ const I18n = (() => {
   const saved = () => { try { const v = localStorage.getItem(KEY); if (v === 'ar' || v === 'en') return v; } catch (_) { /* no storage: the browser's language */ } return /^ar\b/i.test(navigator.language || '') ? 'ar' : 'en'; };
   const lang = () => (on ? 'ar' : 'en');
   function label() { if (!key) return; key.textContent = on ? 'EN' : 'ع'; key.lang = on ? 'en' : 'ar'; const t = on ? 'Switch to English' : 'التبديل إلى العربية'; key.setAttribute('aria-label', t); key.setAttribute('data-tip', t); }
-  const load = () => words ? Promise.resolve(true) : new Promise(done => { const s = document.createElement('script'); s.src = 'app/i18n-ar.js'; s.onload = () => { _use(window.STARNET_AR, window.STARNET_AR_RULES); done(!!words); }; s.onerror = () => { s.remove(); done(false); }; document.head.append(s); });
+  // the word list is in two files; the second adds to the first
+  const file = src => new Promise((done, bad) => { const s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = () => { s.remove(); bad(new Error(src)); }; document.head.append(s); });
+  const load = () => words ? Promise.resolve(true) : file('app/i18n-ar.js').then(() => file('app/i18n-ar2.js')).then(() => { _use(window.STARNET_AR, window.STARNET_AR_RULES); return !!words; }).catch(() => false);
   async function apply(next) {
     if (next === 'ar') {
       if (on || !(await load()) || wanted !== 'ar') return;
