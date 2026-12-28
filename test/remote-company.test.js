@@ -1,7 +1,7 @@
 /* node test/remote-company.test.js — the company on a paired phone: what it is shown, which requests it may answer, the stop, and the page's Arabic. */
 'use strict';
 const A = require('./_assert.js'), fs = require('fs'), path = require('path');
-const { makeWork } = require('../sidecar/company-work.js'), { makeRemoteCompany } = require('../sidecar/remote/company.js'), { makeGateway } = require('../sidecar/remote/gateway.js');
+const { makeWork } = require('../sidecar/company-work.js'), { makeRemoteCompany, wireRemoteCompany } = require('../sidecar/remote/company.js'), { makeGateway } = require('../sidecar/remote/gateway.js');
 (async () => {
   const departments = [{ id: 'build', manager: 'boss', members: ['boss', 'ann'] }];
   const company = { active: () => true, live: () => [{ runId: 'r1', agentId: 'ann' }, { runId: 'gone', agentId: 'boss' }], departments: () => departments, departmentOf: id => departments.find(d => d.members.includes(id)) || null, managerScope: () => null };
@@ -37,6 +37,10 @@ const { makeWork } = require('../sidecar/company-work.js'), { makeRemoteCompany 
   A.eq(gw.verbs.filter(v => /resume|unhalt|arm|project|task|org|cap|key/i.test(v)), ['pushKey'], 'a phone has no verb that starts things again, changes the chart or a limit');
   broken = true; A.eq((await call('company')).data.money, null, 'money that cannot be read is said to be unread, not zero');
   A.eq((await makeGateway({ host: {}, approvals: {}, now: () => 1 }).call({ verb: 'halt', args: { sure: true } }, {})).ok, false, 'a station without the company part says so');
+
+  const sent = [], wired = wireRemoteCompany({ redact: s => String(s).replace(/sk-\w+/g, '[key]'), nameOf: id => id.toUpperCase(), broadcast: e => sent.push(e.type), push: m => sent.push(m.title, m.body, m.url), host: () => ({}) });
+  wired.asked({ id: 'A9', by: 'ann', title: 'Buy sk-abc123', detail: 'private words' });
+  A.eq(sent, ['company.ask', 'ANN needs your OK', 'Buy [key]', '#company'], 'a new request taps the phone with its title and nothing more');
 
   /* the page's Arabic */
   const app = fs.readFileSync(path.join(__dirname, '../relay/app/app.js'), 'utf8'), { list, rules } = require('../relay/app/ar.js'), I18n = require('../frontend/app/i18n.js'); I18n._use(list, rules);

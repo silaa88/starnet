@@ -43,4 +43,22 @@ function makeRemoteCompany(d) {
   return { overview, answer, halt: () => d.halt() };
 }
 
-module.exports = { makeRemoteCompany };
+/* the station's side: its own services (read when asked, since they start after this), its own E-STOP handler and that handler's answer.
+   asked(request): an agent wrote down a request only the Commander may answer, so a phone with notifications on is told (the title, never the detail) */
+function wireRemoteCompany(d) {
+  const made = makeRemoteCompany({ redact: d.redact, nameOf: d.nameOf,
+    company: { active: () => d.host().company.active(), live: () => d.host().company.live(), departments: () => d.host().company.departments() },
+    work: { view: () => d.host().companyWork.view(), raw: () => d.host().companyWork.raw(), answer: b => d.host().companyWork.answer(b) },
+    liveRunIds: () => d.host().runTable.live().map(r => r.runId), active: () => d.host().concurrencyGate.active(), max: () => d.host().concurrencyGate.max(), stopped: () => d.host().haltStatus().halted,
+    money: () => { const { ledger, budget } = d.host(), h = ledger.health(), now = Date.now(), g = budget.status(now).global; return { today: ledger.usdForDay(now), total: ledger.totalUsd(), cap: (g && g.cap) || 0, known: !!(h.complete && h.durable) }; },
+    halt: () => { let said = {}; d.host().handleHalt(null, { writeHead() {}, end(b) { said = JSON.parse(b); } }); return said; } });
+  function asked(a) {
+    try {
+      d.broadcast({ type: 'company.ask', id: a.id });
+      d.push({ title: d.nameOf(a.by) + ' needs your OK', body: String(d.redact(a.title)).slice(0, 160), tag: 'company:' + a.id, url: '#company' });
+    } catch (e) { note('remote.company.ask', e); }
+  }
+  return Object.assign(made, { asked });
+}
+
+module.exports = { makeRemoteCompany, wireRemoteCompany };
