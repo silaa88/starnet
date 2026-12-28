@@ -1,8 +1,8 @@
 /* STARNET — windows/company.js : the COMPANY window, in Arabic and English (right to left in Arabic).
+     OWNER, PROJECTS, APPROVALS, MEMORY, REPORTS   the working panes (windows/company-work.js)
      OVERVIEW   departments, their managers and priority, who is at work and on what, who waits, today's spend, STOP ALL
      AGENTS     every agent with its department, status and present task
      MONEY      the entries the Commander records; revenue needs a reference; a mistake is voided, never deleted
-     REPORTS    runs, model spend and recorded money per department
      SET UP     recruits the missing agents, builds their rooms and saves the chart
    Everything shown comes from the station (/api/company, /api/budget/status) or the live crew. Nothing is estimated: a read
    that failed says so and an unknown cost is shown as unknown. Registers through StationUI.registerWindow. */
@@ -12,7 +12,7 @@
   const H = StationUI.h, esc = H.esc, LANG_KEY = 'starnet.company.lang';
   // key: [English, Arabic]
   const T = {
-    overview: ['OVERVIEW', 'نظرة عامة'], agents: ['AGENTS', 'الموظفون'], money: ['MONEY', 'المال'], reports: ['REPORTS', 'التقارير'], setup: ['SET UP', 'الإعداد'],
+    overview: ['DEPARTMENTS', 'الأقسام'], agents: ['AGENTS', 'الموظفون'], money: ['MONEY', 'المال'], reports: ['REPORTS', 'التقارير'], setup: ['SET UP', 'الإعداد'],
     working: ['Working', 'يعملون الآن'], waiting: ['Waiting', 'في الانتظار'], standby: ['Standby', 'استعداد'], aboard: ['Aboard', 'على المحطة'], cap: ['At once', 'الحد المتزامن'], noCap: ['no limit', 'بلا حد'],
     spentToday: ['Model spend, 24 h', 'إنفاق النماذج، 24 ساعة'], dayLimit: ['Daily limit (USD)', 'الحد اليومي (دولار)'], save: ['SAVE', 'حفظ'], saved: ['Saved.', 'تم الحفظ.'], unknown: ['unknown', 'غير معروف'],
     stopAll: ['STOP ALL AGENTS', 'إيقاف جميع الوكلاء'], stopAsk: ['Press again to stop everyone', 'اضغط مرة أخرى لإيقاف الجميع'], haltSent: ['Every agent was told to stop.', 'صدر أمر الإيقاف لجميع الوكلاء.'],
@@ -28,9 +28,8 @@
     reference: ['Reference', 'المرجع'], refHint: ['invoice, order or transaction number', 'رقم فاتورة أو طلب أو معاملة'], note: ['Note', 'ملاحظة'], add: ['RECORD', 'تسجيل'], company: ['Whole company', 'الشركة كلها'],
     moneyNote: ['Record only money that has really moved. Agents cannot add entries.', 'سجّل فقط المال الذي تحرك فعلا. لا يستطيع الوكلاء إضافة قيود.'],
     void: ['VOID', 'إلغاء'], voidWhy: ['Why is it void?', 'سبب الإلغاء؟'], voided: ['void', 'ملغى'],
-    d1: ['24 hours', '24 ساعة'], d7: ['7 days', '7 أيام'], d30: ['30 days', '30 يوما'], d0: ['Everything kept', 'كل المحفوظ'],
     runs: ['Runs', 'التشغيلات'], ended: ['Ended normally', 'انتهت طبيعيا'], askedYou: ['Asked you', 'سألتك'], unfinishedRuns: ['Did not finish', 'لم تكتمل'], haltedRuns: ['Stopped', 'أُوقفت'], spend: ['Model spend', 'إنفاق النماذج'],
-    net: ['Net', 'الصافي'], other: ['Outside departments', 'خارج الأقسام'], total: ['Total', 'المجموع'], unpriced: ['model charges of unknown cost', 'قيود تكلفتها غير معروفة'], plan: ['on a plan or local model', 'باشتراك أو نموذج محلي'],
+    net: ['Net', 'الصافي'], other: ['Outside departments', 'خارج الأقسام'], 
     reportNote: ['"Ended normally" means the agent finished its turn. It does not prove the work is right: open the result and check it. Model spend is not in the recorded expenses.', '«انتهت طبيعيا» تعني أن الوكيل أنهى دوره، ولا تثبت صحة العمل: افتح النتيجة وراجعها. إنفاق النماذج غير محسوب ضمن المصروفات المسجلة.'],
     setupIntro: ['The company is 20 departments and 170 agents, ATLAS and the 20 managers included.', 'الشركة 20 قسما و170 موظفا، ومنهم ATLAS والمديرون العشرون.'],
     already: ['already aboard', 'موجودون'], toAdd: ['to recruit', 'سيُضافون'], toRename: ['Your lead will be renamed ATLAS.', 'سيُعاد تسمية قائد المحطة إلى ATLAS.'],
@@ -39,9 +38,9 @@
     ready: ['The company is ready.', 'الشركة جاهزة.'], five: ['Limit agents at work to 5 (from the next start of StarNet)', 'حصر العاملين معا في 5 (من التشغيل التالي لـStarNet)'],
     chartFailed: ['The chart was not saved, so managers cannot delegate yet:', 'لم يُحفظ الهيكل، فلا يستطيع المديرون التفويض بعد:'], noDesk: ['without a desk', 'بلا مكتب']
   };
-  let lang = 'en', tab = 'overview', data = null, budget = null, failed = false, timer = null, root = null, query = '', days = 7, armed = 0, busy = false, prioritySaving = Promise.resolve();
+  let lang = 'en', tab = 'owner', data = null, budget = null, failed = false, timer = null, root = null, query = '', armed = 0, busy = false, prioritySaving = Promise.resolve();
   try { lang = localStorage.getItem(LANG_KEY) || (/^ar\b/i.test(navigator.language || '') ? 'ar' : 'en'); } catch (_) { /* English */ }
-  const t = k => (T[k] || [k, k])[lang === 'ar' ? 1 : 0];
+  const W = CompanyWork, t = k => (T[k] || W.T[k] || [k, k])[lang === 'ar' ? 1 : 0];
   const deptName = d => lang === 'ar' ? d.ar : d.en;
   const usd = n => '$' + (Number(n) || 0).toFixed(2);
   const coin = milli => { const s = (Math.abs(milli) / 1000).toFixed(3).replace(/0$/, ''); return (milli < 0 ? '-' : '') + s; };
@@ -114,16 +113,6 @@
         + '</td><td>' + esc(byId.has(e.departmentId) ? deptName(byId.get(e.departmentId)) : e.departmentId || t('company')) + '</td><td dir="auto">' + esc(e.reference) + '</td><td dir="auto">' + esc(e.note) + '</td><td>'
         + (e.void ? esc(t('voided')) + ': <span dir="auto">' + esc(e.void) + '</span>' : '<button type="button" class="bb xs" data-void="' + esc(e.id) + '">' + esc(t('void')) + '</button>') + '</td></tr>'));
   }
-  async function reportsPane() {
-    const r = await api('/api/company/report?days=' + days), byId = new Map(data.departments.map(d => [d.id, d]));
-    const money = (l, f) => Object.entries(l.money).map(([c, m]) => ltr(coin(f(m)) + ' ' + c)).join('<br>') || '—';
-    const row = (l, name) => '<tr><th scope="row">' + esc(name) + '</th><td>' + l.runs + '</td><td>' + l.finished + '</td><td>' + l.waitingOnYou + '</td><td>' + l.unfinished + '</td><td>' + l.halted + '</td><td>' + ltr(usd(l.spendUsd))
-      + (l.unpricedCharges ? '<br><small>' + l.unpricedCharges + ' ' + esc(t('unpriced')) + '</small>' : '') + (l.planCharges ? '<br><small>' + l.planCharges + ' ' + esc(t('plan')) + '</small>' : '') + '</td><td>' + money(l, m => m.revenue) + '</td><td>' + money(l, m => m.expense) + '</td><td>' + money(l, m => m.revenue - m.expense) + '</td></tr>';
-    return '<div class="co-row">' + [1, 7, 30, 0].map(n => '<button type="button" class="bb sm' + (n === days ? ' on' : '') + '" aria-pressed="' + (n === days) + '" data-days="' + n + '">' + esc(t('d' + n)) + '</button>').join('') + '</div><p class="co-note">' + esc(t('reportNote')) + '</p>'
-      + (r.booksError ? '<p class="bad">' + esc(r.booksError) + '</p>' : '')
-      + table([t('department'), t('runs'), t('ended'), t('askedYou'), t('unfinishedRuns'), t('haltedRuns'), t('spend'), t('revenue'), t('expense'), t('net')],
-        r.departments.map(l => row(l, deptName(byId.get(l.id) || { en: l.id, ar: l.id }))).concat(row(r.other, t('other')), row(r.total, t('total')).replace('<tr>', '<tr class="co-total">')));
-  }
   function setupPane() {
     const plan = CompanyFloor.crew(CompanyData.departments, crew()), all = plan.flatMap(d => d.agents), here = all.filter(a => a.aboard).length;
     return '<p>' + esc(t('setupIntro')) + '</p><p class="co-note">' + esc(t('setupKeeps')) + (nameOf('agent') === 'ATLAS' ? '' : ' ' + esc(t('toRename'))) + '</p><div class="co-stats"><div class="co-stat"><b>' + here + '</b><span>' + esc(t('already')) + '</span></div><div class="co-stat"><b>' + (all.length - here) + '</b><span>' + esc(t('toAdd')) + '</span></div></div>'
@@ -141,7 +130,7 @@
     const pane = $('.co-pane');
     if (!data) { pane.innerHTML = '<p class="' + (failed ? 'bad' : '') + '">' + esc(failed ? t('offline') : '…') + '</p>'; return; }
     let html;
-    try { html = await { overview, agents: agentsPane, money: moneyPane, reports: reportsPane, setup: setupPane }[tab](); }
+    try { html = await Object.assign({ overview, agents: agentsPane, money: moneyPane, setup: setupPane }, W.panes)[tab](); }
     catch (e) { html = '<p class="bad">' + esc(t('offline')) + ' ' + esc(e.message) + '</p>'; }
     if (mine === drawing) pane.innerHTML = html;
   }
@@ -187,7 +176,7 @@
     const act = b.dataset.act;
     try {
       if (b.dataset.tab) { tab = b.dataset.tab; say(''); await draw(); }
-      else if (b.dataset.days) { days = Number(b.dataset.days); await draw(); }
+      else if (await W.click(b)) return;
       else if (b.dataset.void) {
         const cell = b.parentElement, id = b.dataset.void;
         cell.innerHTML = '<form class="co-why" data-id="' + esc(id) + '"><input maxlength="200" required aria-label="' + esc(t('voidWhy')) + '" placeholder="' + esc(t('voidWhy')) + '"><button type="submit" class="bb xs">' + esc(t('void')) + '</button></form>';
@@ -206,6 +195,7 @@
   async function onSubmit(ev) {
     ev.preventDefault(); const f = ev.target;
     try {
+      if (await W.submit(f, ev.submitter)) return;
       if (f.id === 'co-entry') await api('/api/company/books', Object.fromEntries(new FormData(f)));
       else if (f.classList.contains('co-why')) await api('/api/company/books/void', { id: f.dataset.id, reason: f.querySelector('input').value });
       await draw(); say(t('saved'));
@@ -220,8 +210,12 @@
       catch (e) { say(e.message, true); await load(); await draw(); }
     });
   }
+  const TABS = ['owner', 'projects', 'approvals', 'overview', 'agents', 'money', 'reports', 'memory', 'setup'];
+  W.use({ t, esc, ltr, table, api, say, draw, coin, usd, nameOf, deptName, lang: () => lang, data: () => data, go: async k => { tab = k; await draw(); },
+    // the order is put in the lead's chat box; the Commander reads it and sends it
+    tell: text => { StationUI.closeTerm('company'); if (App.selectAgent) App.selectAgent('agent'); if (typeof Chat !== 'undefined' && Chat.prefill) Chat.prefill(text); } });
   function build(body) {
-    body.innerHTML = '<div class="co"><div class="co-head"><div class="co-tabs" role="tablist">' + ['overview', 'agents', 'money', 'reports', 'setup'].map(k => '<button type="button" role="tab" class="bb sm" data-tab="' + k + '"></button>').join('')
+    body.innerHTML = '<div class="co"><div class="co-head"><div class="co-tabs" role="tablist">' + TABS.map(k => '<button type="button" role="tab" class="bb sm" data-tab="' + k + '"></button>').join('')
       + '</div><button type="button" class="bb sm" data-act="lang"></button></div><div class="co-say" role="status" aria-live="polite"></div><div class="co-pane" role="tabpanel"></div></div>';
     root = body.firstChild;
     root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); root.addEventListener('change', onChange);
