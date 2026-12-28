@@ -193,7 +193,7 @@
         cell.innerHTML = '<form class="co-why" data-id="' + esc(id) + '"><input maxlength="200" required aria-label="' + esc(t('voidWhy')) + '" placeholder="' + esc(t('voidWhy')) + '"><button type="submit" class="bb xs">' + esc(t('void')) + '</button></form>';
         cell.querySelector('input').focus();
       }
-      else if (act === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(LANG_KEY, lang); } catch (_) { /* this visit only */ } say(''); await draw(); }
+      else if (act === 'lang') I18n.set(lang === 'ar' ? 'en' : 'ar');
       else if (act === 'names') { CrewTags.setOn(!CrewTags.isOn()); await draw(); }
       else if (act === 'limit') { await api('/api/budget/caps', { perDay: $('#co-limit').value === '' ? null : Number($('#co-limit').value) }); await load(); await draw(); say(t('saved')); }
       else if (act === 'stop') {
@@ -230,6 +230,7 @@
     clearInterval(timer); timer = setInterval(tick, 2000);
     H.scopeOf(body).own('company-poll', () => { clearInterval(timer); timer = null; });
   }
+  window.addEventListener('starnet-lang', e => { lang = e.detail; if (root && root.isConnected) { say(''); draw(); } });
   StationUI.registerWindow('company', 'COMPANY', build, { wide: true, className: 'company-win', onClose: () => { clearInterval(timer); timer = null; root = null; } });
   // the floor shows a company's names from the first load, without opening the window
   setTimeout(load, 3000);

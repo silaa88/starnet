@@ -40,7 +40,7 @@ const Orbit = (() => {
     const was = on, now = (on = wanted()) ? 'side' : 'classic'; if (now !== past) keep(PREF + '.last', past = now); document.body.classList.toggle('orbit', on); flip.textContent = t(on ? 'classic' : 'side'); flip.lang = lang; flip.hidden = !staffed();
     if (on !== was && typeof AgentPortraits !== 'undefined') { if (AgentPortraits.repaint) AgentPortraits.repaint(); }
     if (on && !ready) setup();
-    if (ready) { const show = on && !covered(); stage.classList.toggle('orbit-shown', show); root.hidden = !show; if (typeof World !== 'undefined' && World.setFrameCap && !document.documentElement.classList.contains('hud-mode') && (show || apply.capped)) World.setFrameCap(show ? 500 : 0); apply.capped = show; if (show) wake(); }
+    if (ready) { const show = on && !covered(); stage.classList.toggle('orbit-shown', show); root.hidden = !show; if (typeof World !== 'undefined' && World.setFrameCap && !document.documentElement.classList.contains('hud-mode') && (show || apply.capped)) World.setFrameCap(show ? 3000 : 0); apply.capped = show; if (show) wake(); }
   }
 
   /* ---------- truth ---------- */
@@ -72,7 +72,7 @@ const Orbit = (() => {
     S.layout(CompanyData.departments); ready = true;
     root = el('div', 'orbit-view'); cv = el('canvas', 'orbit-stage'); cv.setAttribute('role', 'img'); root.appendChild(cv);
     pick = el('select', 'orbit-pick'); pick.addEventListener('change', () => { V.ui.sel = null; V.toRoom(pick.value); wake(); });
-    langKey = button('orbit-lang', '', () => { lang = lang === 'ar' ? 'en' : 'ar'; keep(LANG, lang); words(); });
+    langKey = button('orbit-lang', '', () => I18n.set(lang === 'ar' ? 'en' : 'ar'));
     const bar = el('div', 'orbit-bar'); bar.append(pick, langKey);
     map = el('nav', 'orbit-map'); for (const row of S.PLAN) for (const id of row) { const b = button('orbit-cell', '', () => { V.ui.sel = null; V.toRoom(id); wake(); }); b.style.setProperty('--c', S.ROOMS[id].c); b.append(el('i'), el('b')); map.appendChild(b); cells.set(id, b); }
     const zoom = el('div', 'orbit-zoom'); for (const [k, s, f] of [['zoomIn', '+', () => V.zoomAt(1.4)], ['zoomOut', '−', () => V.zoomAt(1 / 1.4)], ['all', '⛶', () => V.toRoom('all')]]) { const b = button('', s, () => { f(); wake(); }); tools.push([b, k]); zoom.appendChild(b); }
@@ -105,6 +105,8 @@ const Orbit = (() => {
     const row = el('div', 'orbit-row'); if (a.truth === 'ask') row.append(button('hot', t('answer'), () => talk(a.id))); else row.append(button('', t('chat'), () => talk(a.id)));
     row.append(button('', t('dossier'), () => dossier(a.id)), button('', t('screen'), () => screen(a.id))); text.append(row); card.replaceChildren(face, text); card.hidden = false;
   }
+
+  if (typeof window !== 'undefined') window.addEventListener('starnet-lang', e => { lang = e.detail; if (root) words(); });   // app/i18n.js holds the choice for the whole interface
 
   /* ---------- the same doors the classic floor opens ---------- */
   function dossier(id) { const i = roster().findIndex(a => a.id === id); if (i >= 0 && typeof StationUI !== 'undefined' && StationUI.openAgent) StationUI.openAgent(i); }

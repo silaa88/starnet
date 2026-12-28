@@ -25,7 +25,7 @@ function toAgent(id,z){const a=Life.byId.get(id);if(!a)return;cam.follow=a;aim(a
 const toWorld=(px,py,t)=>{const a=area(),z=t?cam.tz:cam.z;return[(px-a.x-a.w/2)/z+(t?cam.tx:cam.x),(py-a.y-a.h/2)/z+(t?cam.ty:cam.y)]};
 function zoomAt(f,px,py){const a=area();px??=a.x+a.w/2;py??=a.y+a.h/2;const[wx,wy]=toWorld(px,py,1);cam.tz=cl(cam.tz*f,minZ(),MAXZ);if(!cam.follow){cam.tx=wx-(px-a.x-a.w/2)/cam.tz;cam.ty=wy-(py-a.y-a.h/2)/cam.tz}hold()}
 function pan(dx,dy){cam.follow=null;cam.tx-=dx/cam.z;cam.ty-=dy/cam.z;hold();cam.x=cam.tx;cam.y=cam.ty}
-function glide(dt){if(cam.follow){cam.tx=cam.follow.x;cam.ty=footY(cam.follow)-38;hold()}const k=calm?1:1-Math.pow(.0025,dt);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;cam.z+=(cam.tz-cam.z)*k;return Math.abs(cam.tz-cam.z)/cam.z>.002||Math.abs(cam.tx-cam.x)*cam.z>.3||Math.abs(cam.ty-cam.y)*cam.z>.3}
+function glide(dt){if(cam.follow){cam.tx=cam.follow.x;cam.ty=footY(cam.follow)-38;hold()}const k=calm?1:1-Math.pow(.0025,dt);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;cam.z+=(cam.tz-cam.z)*k;if(Math.abs(cam.tz-cam.z)/cam.z<.0008&&Math.abs(cam.tx-cam.x)*cam.z<.15&&Math.abs(cam.ty-cam.y)*cam.z<.15){cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz}return Math.abs(cam.tz-cam.z)/cam.z>.002||Math.abs(cam.tx-cam.x)*cam.z>.3||Math.abs(cam.ty-cam.y)*cam.z>.3}
 /* which room the middle of the picture is in */
 const roomAt=()=>cam.tz<minZ()*1.25?'all':(Object.values(ROOMS).find(o=>cam.tx>=o.x1&&cam.tx<=o.x2&&cam.ty>=o.y-26&&cam.ty<=o.y+PITCH-26)||{}).id||'';
 function hit(px,py){const[x,y]=toWorld(px,py),m=Math.max(0,9/cam.z-6);let best=null,bd=1e9;for(const a of crew){const f=footY(a);if(y<f+a.top-6-m||y>f+6+m)continue;const d=Math.abs(x-a.x);if(d<(a.pal?reach(a.L)+3:15)+m&&d<bd){best=a;bd=d}}return best}
@@ -110,22 +110,34 @@ function seatDraw(g,s,t){
   if(on||!far)scr(g,{x:s.dir>0?s.x+39:s.x-67,y:s.g-60,w:28,h:18,kind:on?WORKSCREEN[s.room]||'code':'',s:s.v,on},t)}
 const PALSCREEN=['code','art','radar','flow'],WORKSCREEN={exec:'flow',global:'map',finlegal:'doc',research:'stars',aigov:'doc',creative:'art',games:'game',digital:'doc',marketing:'wave',commerce:'shop',market:'shop',service:'wave',clients:'doc',prodev:'swatch',quality:'radar',infrasec:'radar'};
 
+let back=null;
 function draw(t){
   const a=area(),z=cam.z*dpr,ox=Math.round((a.x+a.w/2)*dpr-cam.x*z),oy=Math.round((a.y+a.h/2)*dpr-cam.y*z),g=ctx;t0=performance.now();far=cam.z<.62;
   g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
-  {const s=Math.max(cv.width/440,cv.height/290),px=(cam.x-LX)*.03*z,py=(cam.y-H/2)*.03*z;g.drawImage(sky(),cl(-20*s-px,cv.width-480*s,0),cl(-15*s-py,cv.height-320*s,0),480*s,320*s);const p=planet(),w=Math.max(cv.height*.75,p.width*z*1.2);g.drawImage(p,cv.width*.62-px*2,-w*.28-py*2,w,w)}
+  const space=g=>{const s=Math.max(cv.width/440,cv.height/290),px=(cam.x-LX)*.03*z,py=(cam.y-H/2)*.03*z;g.drawImage(sky(),cl(-20*s-px,cv.width-480*s,0),cl(-15*s-py,cv.height-320*s,0),480*s,320*s);const p=planet(),w=Math.max(cv.height*.75,p.width*z*1.2);g.drawImage(p,cv.width*.62-px*2,-w*.28-py*2,w,w)};
   view[0]=-ox/z;view[1]=-oy/z;view[2]=(cv.width-ox)/z;view[3]=(cv.height-oy)/z;turns();
-  g.setTransform(z,0,0,z,ox,oy);g.imageSmoothingEnabled=z<1;if(z<1)g.imageSmoothingQuality='medium';
-  const E=S.ends();g.drawImage(E.up,0,0);g.drawImage(E.dn,0,TOP+DECKS*PITCH);
+  const ink=c=>{c.setTransform(z,0,0,z,ox,oy);c.imageSmoothingEnabled=z<1;if(z<1)c.imageSmoothingQuality='medium'};
   const decks=[];for(let f=0;f<DECKS;f++)if(shown(f))decks.push(f);
   // a deck not painted yet waits its turn behind a plain wall; one is painted per frame
   let made=0;const mid=(view[1]+view[3])/2;decks.sort((p,q)=>Math.abs(fy(p)+PITCH/2-mid)-Math.abs(fy(q)+PITCH/2-mid));
-  const live=[];for(const f of decks){if(S.ready(f)||!made++){g.drawImage(S.strip(f),0,fy(f));live.push(f)}else{g.fillStyle='#39437c';g.fillRect(S.EDGE-20,fy(f),W-S.EDGE*2+40,PITCH);g.fillStyle='#252d62';g.fillRect(S.EDGE,fy(f)+26,W-S.EDGE*2,ROOMH)}}
+  const live=[];for(const f of decks)if(S.ready(f)||!made++){S.strip(f);live.push(f)}
   const on=new Set(live);
-  for(const[f,x,y,w,h]of windows)if(on.has(f)&&inX(x+w/2,w)){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(sky(),30+x*.1,60+y*.03,w*.8,h*.8,x,y,w,h);if(f%3!==1)g.drawImage(planet(),x+w*.42-(cam.x-x)*.04,y+h*.25,130,130);g.fillStyle='#8d9acb';for(let i=1;i<Math.round(w/66);i++)g.fillRect(x+i*w/Math.round(w/66)-1,y,3,h);g.globalAlpha=.1;g.fillStyle='#fff';g.beginPath();g.moveTo(x+w*.1,y);g.lineTo(x+w*.24,y);g.lineTo(x+w*.1,y+h);g.lineTo(x-w*.04,y+h);g.fill();g.restore()}
-  for(const s of screens)if(on.has(s.f)&&inX(s.x+s.w/2,s.w)){if(far){s.pic??=mkc(s.w,s.h);if(!s.at||t-s.at>4||s.kind==='crew'&&t-s.at>1){s.at=t-(s.at?0:rnd()*3);picture(s.pic.getContext('2d'),{...s,x:0,y:0,on:1},t)}g.drawImage(s.pic,s.x,s.y)}else scr(g,{...s,on:1},t)}
+  const walls=g=>{const E=S.ends();g.drawImage(E.up,0,0);g.drawImage(E.dn,0,TOP+DECKS*PITCH);
+  for(const f of decks)if(on.has(f))g.drawImage(S.strip(f),0,fy(f));else{g.fillStyle='#39437c';g.fillRect(S.EDGE-20,fy(f),W-S.EDGE*2+40,PITCH);g.fillStyle='#252d62';g.fillRect(S.EDGE,fy(f)+26,W-S.EDGE*2,ROOMH)}
+    for(const[f,x,y,w,h]of windows)if(on.has(f)&&inX(x+w/2,w)){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(sky(),30+x*.1,60+y*.03,w*.8,h*.8,x,y,w,h);if(f%3!==1)g.drawImage(planet(),x+w*.42-(cam.x-x)*.04,y+h*.25,130,130);g.fillStyle='#8d9acb';for(let i=1;i<Math.round(w/66);i++)g.fillRect(x+i*w/Math.round(w/66)-1,y,3,h);g.globalAlpha=.1;g.fillStyle='#fff';g.beginPath();g.moveTo(x+w*.1,y);g.lineTo(x+w*.24,y);g.lineTo(x+w*.1,y+h);g.lineTo(x-w*.04,y+h);g.fill();g.restore()}
+    for(const s of screens)if(on.has(s.f)&&inX(s.x+s.w/2,s.w)){if(far){s.pic??=mkc(s.w,s.h);if(!s.at||t-s.at>4||s.kind==='crew'&&t-s.at>1){s.at=t-(s.at?0:rnd()*3);picture(s.pic.getContext('2d'),{...s,x:0,y:0,on:1},t)}g.drawImage(s.pic,s.x,s.y)}else scr(g,{...s,on:1},t)}};
+  const things=g=>{for(const p of S.props)if(on.has(p.f)&&inX(p.x+p.w/2,p.w)){const im=S.picture(p.k,p.arg);g.drawImage(im,Math.round(p.x),ground(p.f)+5-im.height)}};
+  const light=g=>{g.imageSmoothingEnabled=true;g.globalCompositeOperation='multiply';for(const f of live)g.drawImage(S.shade(f),0,fy(f),W,PITCH);
+    g.globalCompositeOperation='lighter';for(const l of lamps)if(on.has(l.f)&&inX(l.x,l.r)){let k=l.a;if(l.seat){const w=l.seat.taken;k*=w&&busy(w)?1.3:.1}if(l.p)k*=.88+.12*Math.sin(t*2*l.p+l.x);g.globalAlpha=k;g.drawImage(glow(l.c),l.x-l.r,l.y-l.r,l.r*2,l.r*2)}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over'};
+  // from far away with a resting camera, everything that stands still is one saved picture, renewed once a second
+  const rest=far&&cam.x===cam.tx&&cam.y===cam.ty&&cam.z===cam.tz&&live.length===decks.length;
+  if(rest){const key=[ox,oy,z,cv.width,cv.height].join();
+    if(!back||back.key!==key||t-back.t>1||t<back.t){const b=back?back.c:document.createElement('canvas');if(b.width!==cv.width||b.height!==cv.height){b.width=cv.width;b.height=cv.height}const c=b.getContext('2d',{alpha:false});c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;space(c);ink(c);walls(c);things(c);light(c);back={c:b,key,t}}
+    g.drawImage(back.c,0,0);ink(g)}
+  else{space(g);ink(g);walls(g)}
   for(const L of lifts)for(const f of live)if(inX(L.x,60))liftDraw(g,L,f);
-  for(const p of S.props)if(on.has(p.f)&&inX(p.x+p.w/2,p.w)){const im=S.picture(p.k,p.arg);g.drawImage(im,Math.round(p.x),ground(p.f)+5-im.height)}
+  if(!rest)things(g);
   for(const p of S.props)if(p.k==='rack'&&!far&&on.has(p.f)&&inX(p.x,60)){const y=ground(p.f)+5-104;for(let k=0;k<8;k++)for(let j=0;j<4;j++){const lit=Math.sin(t*(1.5+(k*j+p.arg)%4)+k*2+j+p.arg)>-.1;g.fillStyle=lit?['#7fd4ff','#8fffd0','#a99bff','#ffb0c8'][(j+k)%4]:'#2a3266';g.fillRect(p.x+19+j*3,y+12+k*11,2,1)}}
     else if(p.k==='arcade'&&on.has(p.f)&&inX(p.x,60))scr(g,{x:p.x+10,y:ground(p.f)+5-86+22,w:19,h:17,kind:'game',s:p.x%7,on:1},t*2);
   for(const q of anims)if(on.has(q.f)&&inX(q.x,110))anim(g,q,t);
@@ -133,8 +145,7 @@ function draw(t){
   const up=crew.filter(c=>!c.seat&&on.has(c.f)&&c.lift!=='in'&&!((c.lift==='enter'||c.lift==='exit')&&c.z<.1)).sort((p,q)=>p.z-q.z);for(const c of up)person(g,c);
   for(const b of bots)if(on.has(b.f)&&inX(b.x,40)){const y=ground(b.f)+23,im=botImg()[(b.ph|0)%2][b.k];g.globalAlpha=.3;g.fillStyle='#0b0a28';g.beginPath();g.ellipse(b.x,y,17,3,0,0,7);g.fill();g.globalAlpha=1;g.save();g.translate(Math.round(b.x),0);if(b.dir<0)g.scale(-1,1);g.drawImage(im,-21,y-38);g.restore()}
   for(const d of doors)if(on.has(d.f)&&inX(d.x,20))doorDraw(g,d);
-  g.imageSmoothingEnabled=true;g.globalCompositeOperation='multiply';for(const f of live)g.drawImage(S.shade(f),0,fy(f),W,PITCH);
-  g.globalCompositeOperation='lighter';for(const l of lamps)if(on.has(l.f)&&inX(l.x,l.r)){let k=l.a;if(l.seat){const w=l.seat.taken;k*=w&&busy(w)?1.3:.1}if(l.p)k*=.88+.12*Math.sin(t*2*l.p+l.x);g.globalAlpha=k;g.drawImage(glow(l.c),l.x-l.r,l.y-l.r,l.r*2,l.r*2)}
+  if(!rest)light(g);
   if(!far)for(const o of Object.values(ROOMS))if(on.has(o.f)){g.globalAlpha=.07;g.fillStyle='#dff0ff';for(const x of o.lights){g.beginPath();g.moveTo(x-17,o.y+22);g.lineTo(x+17,o.y+22);g.lineTo(x+50,o.g+10);g.lineTo(x-50,o.g+10);g.fill()}}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
   labels(g,ox/dpr,oy/dpr,t);return made>1;

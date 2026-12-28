@@ -99,6 +99,7 @@
 <link rel="stylesheet" href="css/room-displays.css">
 <link rel="stylesheet" href="css/screen-type.css">
 <link rel="stylesheet" href="css/silver.css">
+<link rel="stylesheet" href="css/i18n.css"><!-- ARABIC (app/i18n.js) -->
 <link rel="stylesheet" href="css/orbit.css"><!-- SIDE VIEW (app/orbit/) and the calm shell that goes with it -->
 <link rel="stylesheet" href="css/vector.css"><!-- VECTOR: StarNet's identity (2026-11-08) — vector-phosphor screens in a dark-chrome chassis; repaints existing surfaces only, loaded last on purpose -->
 
@@ -827,6 +828,7 @@
 <script src="app/legacymigrate.js"></script>
 <script src="app/glass-boot.js"></script><!-- FIRST store-touching script: migrate starnet.* localStorage keys -> starnet.* before any store reads -->
 <script src="app/litefx.js"></script><!-- LITE EFFECTS: lighter glass + the floor stands aside during a scroll, only on a weak machine or an OS reduced-transparency/motion ask (decides before first paint; GPU probe at idle) -->
+<script src="app/i18n.js"></script><!-- ARABIC: translates the interface text on the page (app/i18n-ar.js, loaded on demand); English is untouched -->
 <script src="js/util.js"></script>
 <script src="app/statebus.js"></script><!-- STATE BUS (Wave 0C): deterministic reactive topic store for frontend state; loads right after util.js before stores/UI -->
 <script src="app/laneloader.js"></script><!-- LANE REGISTRY (Wave 0C): order-independent window/panel lane registry with adoptLegacy() bridge; loads before stationui.js/windows -->

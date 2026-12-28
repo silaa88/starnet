@@ -18,7 +18,9 @@ function page(company, agents) {
   let build = null, clicks = {}; const pane = { innerHTML: '', contains: () => false }, tabs = [], langBtn = {}, say = { classList: { toggle() {} } };
   const root = { isConnected: true, contains: () => true, addEventListener: (k, f) => { clicks[k] = f; }, querySelectorAll: () => tabs, querySelector: s => s === '.co-pane' ? pane : s === '.co-say' ? say : s.includes('lang') ? langBtn : null };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const box = { StationUI: { h: { esc, scopeOf: () => ({ own() {} }) }, registerWindow: (k, t, f) => { build = f; } }, App: { agents: () => agents }, CrewTags: { setCompany() {}, isOn: () => true },
+  // the page's language service (app/i18n.js): one switch, told to every window
+  let heard = () => {}; const I18n = { set: l => heard({ detail: l }) }, win = { addEventListener: (k, f) => { if (k === 'starnet-lang') heard = f; } };
+  const box = { window: win, I18n, StationUI: { h: { esc, scopeOf: () => ({ own() {} }) }, registerWindow: (k, t, f) => { build = f; } }, App: { agents: () => agents }, CrewTags: { setCompany() {}, isOn: () => true },
     CompanyData: require('../frontend/app/companydata.js'), CompanyFloor: require('../frontend/app/companyfloor.js'), localStorage: { getItem: () => null, setItem() {} }, navigator: { language: 'en-US' }, document: { hidden: false },
     Harness: { api: { get: async p => p === '/api/company' ? company : { spentToday: null, caps: { perDay: 25 } } } }, setInterval: () => 1, clearInterval() {}, setTimeout() {}, console };
   require('node:vm').runInNewContext(src, box);

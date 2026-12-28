@@ -45,8 +45,17 @@
 @media (max-width: 600px) { .orbit-card { top: auto; bottom: 56px; right: 10px; width: calc(100% - 66px); } .orbit-face { max-width: 60px; } .orbit-map .orbit-cell { height: 20px; } }
 
 /* a low stage (a phone): the room list does what the map does */
-.orbit-view.low .orbit-map { display: none; }
+.orbit-view.low :is(.orbit-map, .orbit-zoom) { display: none; }
 .orbit-view.low .orbit-card { top: 8px; bottom: auto; max-height: calc(100% - 16px); overflow: auto; z-index: 2; }
+
+/* a phone: a notice spans the screen and never leaves it, the round keys are big enough for a finger */
+@media (max-width: 600px) {
+  body.orbit #toast-stack { left: 10px; right: 10px; width: auto; max-height: calc(100dvh - 130px); overflow: hidden; }
+  body.orbit .orbit-switch { height: 32px; padding: 0 9px; font-size: 15px; }
+}
+@media (pointer: coarse) {
+  body.orbit #screen-game #chat-panel :is(#chat-send, #chat-attach, #voice-toggle, #voice-live, #chat-mic) { min-width: 38px; min-height: 38px; }
+}
 
 /* THE CALM SHELL. With the side view the polished metal gives way to flat navy panels with a thin cyan-violet line.
    Only surfaces change here: every control keeps its place, size and function, and CLASSIC VIEW brings the metal back. */
@@ -91,6 +100,7 @@ html body.vx.orbit:not(.hud-mode):not(.vx-b) {
     & #crew .crew-portrait > .dot { box-shadow: 0 0 0 2px #1c2359; }
   }
   & #screen-game :is(#left > h3, #chat-panel > h3) { background: #151a49; box-shadow: inset 0 0 0 1px #3d4994; }
+  & .nav-coach .nav-coach-x { color: #12163f !important; text-shadow: none; }
   & #screen-game #chat-panel .chat-editline button { box-shadow: inset 0 0 0 1px #d8f4ff; }
   & #screen-game #bottombar#bottombar .bb-group > .bb-grp { color: #f0f3ff; opacity: 1; }
   & #screen-game #bottombar#bottombar .bb-group > .bb-grp .bb-gi { color: #b9e6ff; }
