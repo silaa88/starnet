@@ -50,7 +50,7 @@ function wireRemoteCompany(d) {
     company: { active: () => d.host().company.active(), live: () => d.host().company.live(), departments: () => d.host().company.departments() },
     work: { view: () => d.host().companyWork.view(), raw: () => d.host().companyWork.raw(), answer: b => d.host().companyWork.answer(b) },
     liveRunIds: () => d.host().runTable.live().map(r => r.runId), active: () => d.host().concurrencyGate.active(), max: () => d.host().concurrencyGate.max(), stopped: () => d.host().haltStatus().halted,
-    money: () => { const { ledger, budget } = d.host(), h = ledger.health(), now = Date.now(), g = budget.status(now).global; return { today: ledger.usdForDay(now), total: ledger.totalUsd(), cap: (g && g.cap) || 0, known: !!(h.complete && h.durable) }; },
+    money: () => { const { ledger, budget } = d.host(), h = ledger.health(), now = d.now(), g = budget.status(now).global; return { today: ledger.usdForDay(now), total: ledger.totalUsd(), cap: (g && g.cap) || 0, known: !!(h.complete && h.durable) }; },
     halt: () => { let said = {}; d.host().handleHalt(null, { writeHead() {}, end(b) { said = JSON.parse(b); } }); return said; } });
   function asked(a) {
     try {

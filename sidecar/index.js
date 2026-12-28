@@ -14313,7 +14313,7 @@ const remoteVoice = require('./remote/voice.js').makeRemoteVoice({
   // o = { provider }: the engine pinned for this reply (remote/voice.js synthOne), so every sentence speaks in one engine
   synthesize: (text, o) => media.synthesizeStationVoice(text, o)
 });
-const remoteCompany = require('./remote/company.js').wireRemoteCompany({ redact: s => redact(s), nameOf: id => remoteAgentName(id), broadcast: e => remoteSessions.broadcast(e), push: m => remotePushSend(m), host: () => ({ company, companyWork, runTable, concurrencyGate, ledger, budget, haltStatus, handleHalt }) }); const remoteGateway = require('./remote/gateway.js').makeGateway({ host: remoteHost, approvals: remoteApprovals, push: remotePush, voice: remoteVoice, company: remoteCompany, now: () => Date.now() });
+const remoteCompany = require('./remote/company.js').wireRemoteCompany({ now: () => Date.now(), redact: s => redact(s), nameOf: id => remoteAgentName(id), broadcast: e => remoteSessions.broadcast(e), push: m => remotePushSend(m), host: () => ({ company, companyWork, runTable, concurrencyGate, ledger, budget, haltStatus, handleHalt }) }); const remoteGateway = require('./remote/gateway.js').makeGateway({ host: remoteHost, approvals: remoteApprovals, push: remotePush, voice: remoteVoice, company: remoteCompany, now: () => Date.now() });
 const remoteLan = require('./remote/lan.js').makeLanListener({
   sessions: remoteSessions, devices: remoteDevices, gateway: remoteGateway, crypto: remoteCrypto, now: () => Date.now(),
   onPaired: () => { if (remoteRelay) remoteRelay.syncTokens(); },
