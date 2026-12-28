@@ -120,7 +120,7 @@
 
   // developers.openai.com/api/docs/pricing, 2026-08-21 (standard tier)
   const OPENAI = [
-    [/^gpt-5\.6-sol/i,               { in: 4.00, out: 20.00 }],
+    [/^gpt-5\.6-sol/i,               { in: 5.00, out: 30.00 }],   // the $4/$20 promotion ended 2026-11-30
     [/^gpt-5\.6-terra/i,             { in: 2.00, out: 12.00 }],
     [/^gpt-5\.6-luna/i,              { in: 0.20, out: 1.20 }],
     [/^gpt-5\.5-pro/i,               { in: 30.00, out: 180.00 }],
