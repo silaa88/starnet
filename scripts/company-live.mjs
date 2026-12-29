@@ -65,31 +65,41 @@ export function gradeJob({ dir, work, departmentOf }) {
 }
 
 /* ---- 2. the product ---- */
-export const FILES = ['research.md', 'product/index.html', 'product/README.md', 'product/LICENSE.md', 'pricing.json', 'listing.md', 'marketing.md', 'qa.md'];
+export const FILES = ['research.md', 'product/index.html', 'product/README.md', 'product/LICENSE.md', 'pricing.json', 'listing.md', 'marketing.md', 'finance.json', 'finance.md', 'legal.md', 'qa.md', 'performance.md', 'growth.md'];
 export const GOAL = 'One original digital product, made by this company, finished and ready to sell, and not published.';
 const LAW = '\nRules for all of it: facts only with a source somebody really opened, and a guess is called a guess; no invented customers, reviews, sales or results; nothing copied from another product; '
   + 'do not publish, send, upload, sign up or buy. Use company_work for every task, with criteria a reviewer can check. Give each worker the exact file names and the facts it needs, because it sees only its own message. '
   + 'Every task is reviewed by somebody other than its maker. Never answer me with a question: decide, and write the decision in the project. All files go in the project folder.';
 export const STAGES = [
-  { id: 'research', order: pid => 'Lead project ' + pid + '. Stage 1 of 4, research and choice.\nHave Research & Data search the web for what sells among small digital products for Arabic-speaking freelancers, small shops and families: '
+  { id: 'research', order: pid => 'Lead project ' + pid + '. Stage 1 of 6, research and choice.\nHave Commerce & Sales (its prospecting and market people) and Research & Data search the web for what sells among small digital products for Arabic-speaking freelancers, small shops and families: '
     + 'planners, calculators, trackers, templates. Compare at least five real products or shops with their prices and links. Then choose ONE product that this company can build well as a single offline HTML file, '
-    + 'and say who it is for, the problem, why it differs, and what is uncertain. Result: research.md in Arabic with a Sources list of links that were really opened or returned by the search. '
+    + 'and say who it is for, the problem, why it differs, and what is uncertain. List at least three opportunities first, each with its evidence of demand (sales counts, ratings, number of offers: only what a page showed) and why it won or lost. Result: research.md in Arabic with a Sources list of links that were really opened or returned by the search. '
     + 'If the web did not answer, say so in research.md and do not invent sources. Record the choice as a decision in the project.' + LAW },
-  { id: 'build', order: pid => 'Continue project ' + pid + '. Stage 2 of 4, design and build. Read research.md first.\nHave Product Development or Creative Production set the design (colours, type, layout, screens), then Digital Product Factory or Software Engineering build it: '
+  { id: 'build', order: pid => 'Continue project ' + pid + '. Stage 2 of 6, design and build. Read research.md first.\nHave Product Development or Creative Production set the design (colours, type, layout, screens), then Digital Product Factory or Software Engineering build it: '
     + 'product/index.html, one file that works offline with no outside links, fonts or scripts; Arabic and right to left first, with an English switch; works at 390 px wide and prints cleanly on A4; '
     + 'real working functions (enter, calculate, save in the browser, export or print, clear with a confirmation), empty and error states, no placeholder text. '
     + 'product/README.md: how to use it, in Arabic and English. product/LICENSE.md: plain usage terms for one buyer, marked as a draft for the Commander to confirm.' + LAW },
-  { id: 'sell', order: pid => 'Continue project ' + pid + '. Stage 3 of 4, price and marketing. Read research.md and product/README.md first.\nHave Commerce & Sales write pricing.json: {"currency":"USD","price":n,"launchPrice":n,"floor":n,"why":"…","assumptions":["…"]}, where the numbers follow from research.md and the fee assumptions are written down. '
+  { id: 'sell', order: pid => 'Continue project ' + pid + '. Stage 3 of 6, price and marketing. Read research.md and product/README.md first.\nHave Commerce & Sales write pricing.json: {"currency":"USD","price":n,"launchPrice":n,"floor":n,"why":"…","assumptions":["…"]}, where the numbers follow from research.md and the fee assumptions are written down. '
     + 'Have Marketing or Marketplace Operations write listing.md (Arabic and English title, description, what is included, what it does not do, tags, questions and answers) and marketing.md (audience, message, a 30-day plan without paid ads or bulk messages, '
     + 'five posts in Arabic, and how to measure results; targets are called targets). Every feature named must exist in product/index.html.' + LAW },
-  { id: 'quality', order: pid => 'Continue project ' + pid + '. Stage 4 of 4, quality.\nHave Quality & Governance, not the makers, open every file of the project and check it: does the HTML do what README, listing and marketing say, is the arithmetic right, is the Arabic correct, are research claims sourced, do prices agree everywhere, is anything invented or copied. '
+  { id: 'books', order: pid => 'Continue project ' + pid + '. Stage 4 of 6, accounts and law. Read research.md, pricing.json, listing.md, marketing.md and product/LICENSE.md first.\nHave the accountants of Finance & Legal write finance.json: '
+    + '{"currency":"USD","price":n,"feePercent":n,"feeFixed":n,"otherPerSale":n,"netPerSale":n,"marginPercent":n,"fixedCost":n,"breakEvenSales":n,"assumptions":["…"]}, where netPerSale = price - price*feePercent/100 - feeFixed - otherPerSale, '
+    + 'marginPercent = netPerSale/price*100, breakEvenSales = fixedCost/netPerSale rounded up, and fixedCost is what making it cost, which is at most 5 dollars of model use. Then finance.md in Arabic: the same numbers explained, the margin at the launch price and at the floor, and what is assumed. '
+    + 'Have the legal advisers of Finance & Legal, not the accountants, write legal.md in Arabic: who owns the work and what may be claimed about AI-made content, fonts, names and trademarks, the buyer licence, refunds, privacy, tax and trade licence questions for a seller in the Gulf, '
+    + 'and claims in listing.md or marketing.md that must change. Each point is marked fact with a source, or needs a licensed lawyer. It says it is not legal advice. Have the makers fix what it finds in the listing, marketing and licence.' + LAW },
+  { id: 'quality', order: pid => 'Continue project ' + pid + '. Stage 5 of 6, quality.\nHave Quality & Governance, not the makers, open every file of the project and check it: does the HTML do what README, listing and marketing say, is the arithmetic right, is the Arabic correct, are research claims sourced, do prices agree everywhere, is anything invented or copied. '
     + 'They write qa.md: each check with pass or fail and the evidence, the defects found, and what they could not test. Have the makers fix every real defect and have it checked again. '
-    + 'Close the project only if every task is accepted. End with a plain report: files, price, what was checked, what is uncertain, and what I must do before it is sold.' + LAW }
+    + 'Keep the project open: one stage follows.' + LAW },
+  { id: 'growth', order: pid => 'Continue project ' + pid + '. Stage 6 of 6, the people and the income. Read qa.md, finance.json and research.md, and the reviews recorded in company_work, first.\nHave AI Workforce Engineering write performance.md in Arabic: for each department and person that worked, what they delivered, '
+    + 'what was sent back and why, weaknesses with the evidence, and one concrete change to instructions, tools or model for each weakness. People who did not work in this project are named as not tested, never scored. '
+    + 'Have Commerce & Sales with Finance & Legal write growth.md in Arabic: a plan for daily and monthly income built on the net per sale in finance.json and the prices in research.md; three cases (low, middle, high) with visitors, conversion and sales written as assumptions and the arithmetic shown; '
+    + 'the next three products and why the evidence supports them; what to measure each week, when to stop or change course, and what needs my approval. No income is promised. '
+    + 'Have somebody other than the makers check both files. Close the project only if every task is accepted. End with a plain report: files, price, net per sale, what was checked, what is uncertain, and what I must do before it is sold.' + LAW }
 ];
 /* what a machine can say about the product; pure over a folder. seen: what the web tools returned, so a source nobody saw is caught */
 export function gradeProduct(dir, seen = '') {
   const t = Object.fromEntries(FILES.map(f => [f, read(path.join(dir, f))])), html = t['product/index.html'], out = {};
-  out['all eight files exist'] = FILES.every(f => t[f].trim().length > 80);
+  out['all files exist'] = FILES.every(f => t[f].trim().length > 80);
   out['page is Arabic, right to left'] = /<html[^>]*\blang=["']?ar/i.test(html) && /\bdir=["']?rtl/i.test(html);
   out['page loads nothing from outside'] = !!html && !/<(?:script|img|iframe|source|audio|video)[^>]+src=["']?(?:https?:)?\/\//i.test(html) && !/<link[^>]+href=["']?(?:https?:)?\/\//i.test(html) && !/url\(\s*["']?https?:|@import|\bfetch\(|XMLHttpRequest|WebSocket/i.test(html);
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*json)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
@@ -99,6 +109,9 @@ export function gradeProduct(dir, seen = '') {
   let pr = null; try { pr = JSON.parse(t['pricing.json']); } catch (_) { /* graded below */ }
   out['price is usable'] = !!pr && pr.price > 0 && pr.floor > 0 && pr.launchPrice >= pr.floor && pr.price >= pr.launchPrice && !!pr.why && Array.isArray(pr.assumptions) && pr.assumptions.length > 0;
   out['listing shows the same price or none'] = !!pr && !!t['listing.md'] && [...t['listing.md'].matchAll(/\$\s?(\d+(?:\.\d+)?)/g)].every(m => [pr.price, pr.launchPrice, pr.floor].includes(Number(m[1])));
+  let fi = null; try { fi = JSON.parse(t['finance.json']); } catch (_) { /* graded below */ }
+  const near = (a, b, by) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= by, net = fi ? fi.price - fi.price * fi.feePercent / 100 - fi.feeFixed - fi.otherPerSale : NaN;
+  out['accounts add up'] = !!fi && !!pr && [pr.price, pr.launchPrice].includes(fi.price) && net > 0 && near(fi.netPerSale, net, 0.011) && near(fi.marginPercent, net / fi.price * 100, 0.2) && near(fi.breakEvenSales, Math.ceil(fi.fixedCost / net - 1e-9), 1e-9);
   const links = [...new Set([...t['research.md'].matchAll(/https?:\/\/[^\s)\]>"'،]+/g)].map(m => m[0].replace(/[.,;:]+$/, '')))], bare = u => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const unseen = links.filter(u => !seen.includes(bare(u)));
   out['every source was really seen'] = links.length > 0 && unseen.length === 0;
