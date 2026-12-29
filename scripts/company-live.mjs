@@ -129,7 +129,7 @@ export function costs(ledger, departmentOf, since = 0) {
 /* ---- the station of the trial ---- */
 const freePort = () => new Promise((done, bad) => { const s = net.createServer().once('error', bad).listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); }); });
 async function station(o, name) {
-  const ws = copy(o, name);
+  const ws = o.resume || copy(o, name);
   const token = crypto.randomBytes(24).toString('hex'), port = await freePort(), url = 'http://127.0.0.1:' + port;
   const env = { PATH: process.env.PATH, HOME: path.join(o.dir, 'home'), STARNET_PORT: String(port), SKYNET_WORKSPACES: ws, SKYNET_API_TOKEN: token, STARNET_REMOTE_RELAY: 'off', STARNET_NO_CLI_LINK: '1', STARNET_WEB_READER: o.base ? '0' : '1',
     STARNET_DESK_CODE_TO_LOG: '1', SKYNET_DEFAULT_PROVIDER: 'openai', SKYNET_DEFAULT_MODEL: o.model, OPENAI_API_KEY: process.env.OPENAI_API_KEY || (o.proxy ? 'sk-added-by-the-network' : '') };
@@ -211,16 +211,17 @@ export function spentIn(dir) {
 async function ready(s, o) {
   const spent = spentIn(o.dir), left = roomFor(o.limit, spent);
   if (left < 0.02) throw new Error('NOT READY\n- $' + spent.toFixed(2) + ' of the $' + o.limit.toFixed(2) + ' approved is spent; the station uses 85% of it at most.');
-  await s.api('/api/budget/caps', { global: left, perRun: Math.min(o.perRun, left) });
-  const no = blockers(await s.api('/api/budget/status'), left), c = await s.api('/api/company');
+  const own = lines(path.join(s.ws, 'ledger.jsonl')).reduce((n, r) => n + (Number(r.usd) || 0), 0);   // the station counts what it spent itself; a continued one starts from there
+  await s.api('/api/budget/caps', { global: own + left, perRun: Math.min(o.perRun, left) });
+  const no = blockers(await s.api('/api/budget/status'), own + left), c = await s.api('/api/company');
   if (c.departments.length < 20 || c.aboard.length < 170) no.push('The company is not whole: ' + c.departments.length + ' departments, ' + c.aboard.length + ' aboard.');
   if (no.length) throw new Error('NOT READY\n- ' + no.join('\n- '));
   return { spent, left, departmentOf: id => (c.departments.find(d => d.members.includes(id)) || {}).id || '' };
 }
 // the lead model runs ATLAS and the managers, who plan and judge. Everybody is pinned: an unpinned worker would run on its lead's dearer model
-async function seat(s, lead, staff) {
+async function seat(s, lead, staff, forManagers = lead, seats = {}) {
   const f = JSON.parse(read(path.join(s.ws, 'agent.roster.json'))), managers = new Set((await s.api('/api/company')).departments.map(d => d.manager));
-  const r = await s.api('/api/roster', { agents: f.agents.map(a => Object.assign({}, a, { provider: 'openai', model: a.agentId === 'agent' || managers.has(a.agentId) ? lead : staff })) });
+  const r = await s.api('/api/roster', { agents: f.agents.map(a => Object.assign({}, a, { provider: 'openai', model: seats[a.agentId] || (a.agentId === 'agent' ? lead : managers.has(a.agentId) ? forManagers : staff) })) });
   if (r.ok === false) throw new Error('the models could not be set: ' + r.error);
 }
 // workers sent to the background can outlive the lead's turn; the next stage waits for them (a run in progress holds a receipt here)
@@ -253,15 +254,20 @@ async function compare(o) {
   }
   return rows.every(r => r.score === r.of) ? 0 : 1;
 }
+/* --only sell,books goes on in the station and the project of the run before; without it a new project starts at the first stage */
 async function product(o) {
-  const s = await station({ ...o, model: o.staff }, 'product');
+  const only = o.only ? o.only.split(',') : null, before = path.join(o.dir, 'stations'), made = only && fs.existsSync(before) ? fs.readdirSync(before).filter(n => /^product-\d+$/.test(n)).sort((a, b) => a.slice(8) - b.slice(8)).pop() : '';
+  if (only && !made) throw new Error('--only continues a product run, and there is none in --dir.');
+  if (only && !only.every(id => STAGES.some(g => g.id === id))) throw new Error('--only takes: ' + STAGES.map(g => g.id).join(','));
+  const s = await station({ ...o, model: o.staff, resume: made && path.join(before, made) }, 'product');
   try {
-    const st = await ready(s, o); await seat(s, o.lead, o.staff); const t0 = Date.now(), dir = await trust(s, path.join(o.dir, 'product')), stages = [];
-    const pid = (await s.api('/api/company/work', { do: 'project', name: 'Digital product 1', goal: GOAL, budgetUsd: String(st.left) })).project.id;
-    for (const g of STAGES) {
-      const a = Date.now(), r = await s.order(g.order(pid) + (g.id === 'research' && o.sites ? '\nThese sites answer from this computer, start with them; many others do not: ' + o.sites : ''), dir, 'product-' + g.id); await quiet(s.ws);
+    const st = await ready(s, o); await seat(s, o.lead, o.staff, o.managers, o.seats); const t0 = made ? 0 : Date.now(), dir = await trust(s, path.join(o.dir, 'product'));
+    const stages = made ? JSON.parse(read(path.join(o.dir, 'record.json')) || '{}').stages || [] : [];
+    const pid = made ? (await s.api('/api/company/work')).projects.filter(p => p.name === 'Digital product 1').pop().id : (await s.api('/api/company/work', { do: 'project', name: 'Digital product 1', goal: GOAL, budgetUsd: String(st.left) })).project.id;
+    for (const g of STAGES.filter(x => !only || only.includes(x.id))) {
+      const a = Date.now(), r = await s.order(g.order(pid) + (g.id === 'research' && o.sites ? '\nThese sites answer from this computer, start with them; many others do not: ' + o.sites : '') + (o.note ? '\n\nFrom the Commander: ' + o.note : ''), dir, 'product-' + g.id); await quiet(s.ws);
       const ts = (await s.api('/api/company/work')).tasks.filter(t => t.projectId === pid);
-      const row = { id: g.id, end: r.end, reply: r.reply, refused: r.refused, seconds: Math.round((Date.now() - a) / 1000), usd: costs(lines(path.join(s.ws, 'ledger.jsonl')), st.departmentOf, a).usd, tasks: ts.length, done: ts.filter(t => t.status === 'done').length };
+      const row = { id: g.id, lead: o.lead, managers: o.managers, end: r.end, reply: r.reply, refused: r.refused, seconds: Math.round((Date.now() - a) / 1000), usd: costs(lines(path.join(s.ws, 'ledger.jsonl')), st.departmentOf, a).usd, tasks: ts.length, done: ts.filter(t => t.status === 'done').length };
       stages.push(row); save(o, 'stages', stages); console.log(g.id + ': ended ' + r.end + ', $' + row.usd + ', ' + row.done + ' of ' + row.tasks + ' tasks accepted so far');
       if (/^error|budget|cost/.test(r.end)) break;   // broken, or out of money: the later stages would only pretend
     }
@@ -271,7 +277,7 @@ async function product(o) {
 function finish(o, ws, v, pid, departmentOf, since, stages) {
   const p = v.projects.find(x => x.id === pid), tasks = v.tasks.filter(t => t.projectId === pid), dir = path.join(o.dir, 'product'), g = gradeProduct(dir, webText(ws).join('\n')), c = costs(lines(path.join(ws, 'ledger.jsonl')), departmentOf, since);
   const open = tasks.filter(t => t.status !== 'done' && t.status !== 'cancelled').length, done = tasks.filter(t => t.status === 'done').length;
-  const passed = stages.length === STAGES.length && open === 0 && done > 0 && g.score === g.of && c.unpriced === 0;
+  const passed = STAGES.every(g => (stages.filter(x => x.id === g.id).pop() || {}).end === 'done') && open === 0 && done > 0 && g.score === g.of && c.unpriced === 0;
   save(o, 'product', { passed, project: p && { id: p.id, status: p.status, decisions: p.decisions }, machine: g, costs: c, asks: v.approvals,
     tasks: tasks.map(t => ({ id: t.id, title: t.title, criteria: t.criteria, status: t.status, assignee: t.assignee, department: departmentOf(t.assignee), by: t.by, tries: t.tries, runs: t.runs, outputs: t.outputs, reviews: t.reviews })),
     files: FILES.filter(f => fs.existsSync(path.join(dir, f))).map(f => { const b = fs.readFileSync(path.join(dir, f)); return { file: f, bytes: b.length, sha256: crypto.createHash('sha256').update(b).digest('hex') }; }) });
@@ -283,7 +289,7 @@ function finish(o, ws, v, pid, departmentOf, since, stages) {
 async function main(argv) {
   const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; }, what = argv[0];
   if (!['check', 'compare', 'product'].includes(what) || !opt('dir')) { console.log('usage: company-live.mjs <check|compare|product> --from <workspace> --dir <folder> --limit <US dollars> [--go]'); return 2; }
-  const o = { from: opt('from'), dir: path.resolve(opt('dir')), limit: Number(opt('limit', 0)), perRun: Number(opt('per-run', 1.5)), models: String(opt('models', 'gpt-6-luna,gpt-6-sol')).split(','), lead: opt('lead', 'gpt-6-sol'), staff: opt('staff', 'gpt-6-luna'), sites: opt('sites', ''), base: opt('base', ''), proxy: argv.includes('--proxy') };
+  const o = { from: opt('from'), dir: path.resolve(opt('dir')), limit: Number(opt('limit', 0)), perRun: Number(opt('per-run', 1.5)), models: String(opt('models', 'gpt-6-luna,gpt-6-sol')).split(','), lead: opt('lead', 'gpt-6-sol'), staff: opt('staff', 'gpt-6-luna'), sites: opt('sites', ''), only: opt('only', ''), note: opt('note', ''), managers: opt('managers', opt('lead', 'gpt-6-sol')), seats: Object.fromEntries(String(opt('seats', '')).split(',').filter(Boolean).map(x => x.split('='))), base: opt('base', ''), proxy: argv.includes('--proxy') };
   if (!(o.limit > 0)) { console.log('Say what was approved: --limit <US dollars>.'); return 2; }
   if (what === 'compare' && argv.includes('--go')) return compare(o);
   if (what === 'product' && argv.includes('--go')) return product(o);
