@@ -117,12 +117,12 @@ const freePort = () => new Promise((done, bad) => { const s = net.createServer()
 async function station(o, name) {
   const ws = copy(o, name);
   const token = crypto.randomBytes(24).toString('hex'), port = await freePort(), url = 'http://127.0.0.1:' + port;
-  const env = { PATH: process.env.PATH, HOME: path.join(o.dir, 'home'), STARNET_PORT: String(port), SKYNET_WORKSPACES: ws, SKYNET_API_TOKEN: token, STARNET_REMOTE_RELAY: 'off', STARNET_NO_CLI_LINK: '1', STARNET_WEB_READER: '0',
+  const env = { PATH: process.env.PATH, HOME: path.join(o.dir, 'home'), STARNET_PORT: String(port), SKYNET_WORKSPACES: ws, SKYNET_API_TOKEN: token, STARNET_REMOTE_RELAY: 'off', STARNET_NO_CLI_LINK: '1', STARNET_WEB_READER: o.base ? '0' : '1',
     STARNET_DESK_CODE_TO_LOG: '1', SKYNET_DEFAULT_PROVIDER: 'openai', SKYNET_DEFAULT_MODEL: o.model, OPENAI_API_KEY: process.env.OPENAI_API_KEY || (o.proxy ? 'sk-added-by-the-network' : '') };
   if (!env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY is not set for this trial.');
   if (o.base) env.TRIAL_OPENAI = o.base;   // a rehearsal with a stand-in on this computer
   if (o.base || o.proxy) env.NODE_OPTIONS = '--require ' + JSON.stringify(path.join(REPO, 'scripts/lib/trial-egress.cjs'));
-  if (o.proxy) { env.TRIAL_PROXY = '1'; for (const k of ['HTTPS_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE']) if (process.env[k]) env[k] = process.env[k]; }
+  if (o.proxy) { env.TRIAL_PROXY = '1'; for (const k of ['HTTPS_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE', 'SKYNET_CHROME']) if (process.env[k]) env[k] = process.env[k]; }
   fs.mkdirSync(env.HOME, { recursive: true });
   let log = ''; const child = spawn(process.execPath, ['sidecar/index.js'], { cwd: REPO, env });
   for (const s of [child.stdout, child.stderr]) s.on('data', d => { log = (log + d).slice(-60000); });
