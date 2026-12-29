@@ -69,6 +69,7 @@ export const FILES = ['research.md', 'product/index.html', 'product/README.md', 
 export const GOAL = 'One original digital product, made by this company, finished and ready to sell, and not published.';
 const LAW = '\nRules for all of it: facts only with a source somebody really opened, and a guess is called a guess; no invented customers, reviews, sales or results; nothing copied from another product; '
   + 'do not publish, send, upload, sign up or buy. Use company_work for every task, with criteria a reviewer can check. Give each worker the exact file names and the facts it needs, because it sees only its own message. '
+  + 'Dispatch workers in the foreground and wait for them, not in the background. Managers plan and check: long searching, writing and coding go to their specialists. '
   + 'Every task is reviewed by somebody other than its maker. Never answer me with a question: decide, and write the decision in the project. All files go in the project folder.';
 export const STAGES = [
   { id: 'research', order: pid => 'Lead project ' + pid + '. Stage 1 of 6, research and choice.\nHave Commerce & Sales (its prospecting and market people) and Research & Data search the web for what sells among small digital products for Arabic-speaking freelancers, small shops and families: '
@@ -155,9 +156,24 @@ async function station(o, name) {
     if (i > 150 || child.exitCode !== null) { await stop(); throw new Error('the trial station did not start: ' + log.slice(-400)); }
     await new Promise(r => setTimeout(r, 200));
   }
+  /* an agent asks before it writes; judge() answers. A worker in the background asks on the station's own channel, not on the lead's stream */
+  let refused = []; const asked = new Set(), bus = { live: true };
+  const answer = (p, runId) => {
+    if (asked.has(p.promptId)) return; asked.add(p.promptId);
+    const d = judge(p), on = refused; if (d === 'deny') on.push({ agent: p.workerAgentId || p.agentId, tool: p.tool, what: String(p.argsSummary).slice(0, 200) });
+    api('/api/consent', { runId, promptId: p.promptId, decision: d }).catch(x => on.push({ tool: p.tool, what: 'the answer did not arrive: ' + x.message }));
+  };
+  const channel = await fetch(url + '/api/channels/events', { headers: H }), heard = fs.createWriteStream(path.join(o.dir, name + '-background.ndjson'));
+  (async () => {
+    const dec = new TextDecoder(); let buf = '';
+    for await (const chunk of channel.body) {
+      buf += dec.decode(chunk, { stream: true }); const ls = buf.split('\n'); buf = ls.pop();
+      for (const l of ls) { let e; try { e = JSON.parse(l.replace(/^data:/, '')); } catch (_) { continue; } if (!e || !e.name) continue; heard.write(JSON.stringify(e) + '\n'); if (e.name === 'permission.prompt' && e.payload.background) answer(e.payload, e.payload.runId); }
+    }
+  })().catch(() => {}).finally(() => { bus.live = false; heard.end(); });
   /* one order to ATLAS; answers the cards on the way and writes the whole stream down */
   async function order(text, root, name) {
-    const out = fs.createWriteStream(path.join(o.dir, name + '.ndjson')), refused = []; let said = '', end = '', buf = '', lead = ''; const dec = new TextDecoder();
+    const out = fs.createWriteStream(path.join(o.dir, name + '.ndjson')); refused = []; let said = '', end = '', buf = '', lead = ''; const dec = new TextDecoder();
     const r = await fetch(url + '/api/run', { method: 'POST', headers: H, body: JSON.stringify({ agentId: 'agent', isTask: true, provider: 'openai', model: o.lead || o.model, projectRoot: root, messages: [{ role: 'user', content: text }] }) });
     for await (const chunk of r.body) {
       buf += dec.decode(chunk, { stream: true }); const ls = buf.split('\n'); buf = ls.pop();
@@ -170,11 +186,11 @@ async function station(o, name) {
         else if (e.name === 'agent.run.end' && mine) end = end || p.reason;
         else if (e.name === 'agent.run.error' && mine) end = 'error: ' + String(p.message).slice(0, 300);
         else if (e.name === 'permission.prompt') {
-          const d = judge(p); if (d === 'deny') refused.push({ agent: p.workerAgentId || p.agentId, tool: p.tool, what: String(p.argsSummary).slice(0, 200) });
-          api('/api/consent', { runId: p.runId || lead, promptId: p.promptId, decision: d }).catch(x => refused.push({ tool: p.tool, what: 'the answer did not arrive: ' + x.message }));
+          answer(p, p.runId || lead);
         }
       }
     }
+    if (!bus.live) refused.push({ tool: 'station', what: 'the station\'s own channel closed: asks of background workers were not heard' });
     out.end(); return { reply: said.trim(), end: end || 'error: HTTP ' + r.status + ' ' + buf.slice(0, 200), refused };
   }
   return { api, order, stop, ws };
@@ -207,6 +223,8 @@ async function seat(s, lead, staff) {
   const r = await s.api('/api/roster', { agents: f.agents.map(a => Object.assign({}, a, { provider: 'openai', model: a.agentId === 'agent' || managers.has(a.agentId) ? lead : staff })) });
   if (r.ok === false) throw new Error('the models could not be set: ' + r.error);
 }
+// workers sent to the background can outlive the lead's turn; the next stage waits for them (a run in progress holds a receipt here)
+async function quiet(ws) { const d = path.join(ws, '.spend-pending'); for (let i = 0; i < 600 && fs.existsSync(d) && fs.readdirSync(d).some(f => f.endsWith('.json')); i++) await new Promise(r => setTimeout(r, 1000)); }
 const trust = async (s, dir) => { fs.mkdirSync(dir, { recursive: true }); await s.api('/api/projects/bless', { path: dir }); return fs.realpathSync(dir); };
 function save(o, key, value) { const f = path.join(o.dir, 'record.json'), r = JSON.parse(read(f) || '{}'); r[key] = value; fs.writeFileSync(f, JSON.stringify(r, null, 1)); }
 /* everything the web tools handed to an agent, from the station's transcripts */
@@ -241,7 +259,8 @@ async function product(o) {
     const st = await ready(s, o); await seat(s, o.lead, o.staff); const t0 = Date.now(), dir = await trust(s, path.join(o.dir, 'product')), stages = [];
     const pid = (await s.api('/api/company/work', { do: 'project', name: 'Digital product 1', goal: GOAL, budgetUsd: String(st.left) })).project.id;
     for (const g of STAGES) {
-      const a = Date.now(), r = await s.order(g.order(pid), dir, 'product-' + g.id), ts = (await s.api('/api/company/work')).tasks.filter(t => t.projectId === pid);
+      const a = Date.now(), r = await s.order(g.order(pid) + (g.id === 'research' && o.sites ? '\nThese sites answer from this computer, start with them; many others do not: ' + o.sites : ''), dir, 'product-' + g.id); await quiet(s.ws);
+      const ts = (await s.api('/api/company/work')).tasks.filter(t => t.projectId === pid);
       const row = { id: g.id, end: r.end, reply: r.reply, refused: r.refused, seconds: Math.round((Date.now() - a) / 1000), usd: costs(lines(path.join(s.ws, 'ledger.jsonl')), st.departmentOf, a).usd, tasks: ts.length, done: ts.filter(t => t.status === 'done').length };
       stages.push(row); save(o, 'stages', stages); console.log(g.id + ': ended ' + r.end + ', $' + row.usd + ', ' + row.done + ' of ' + row.tasks + ' tasks accepted so far');
       if (/^error|budget|cost/.test(r.end)) break;   // broken, or out of money: the later stages would only pretend
@@ -264,7 +283,7 @@ function finish(o, ws, v, pid, departmentOf, since, stages) {
 async function main(argv) {
   const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; }, what = argv[0];
   if (!['check', 'compare', 'product'].includes(what) || !opt('dir')) { console.log('usage: company-live.mjs <check|compare|product> --from <workspace> --dir <folder> --limit <US dollars> [--go]'); return 2; }
-  const o = { from: opt('from'), dir: path.resolve(opt('dir')), limit: Number(opt('limit', 0)), perRun: Number(opt('per-run', 1.5)), models: String(opt('models', 'gpt-6-luna,gpt-6-sol')).split(','), lead: opt('lead', 'gpt-6-sol'), staff: opt('staff', 'gpt-6-luna'), base: opt('base', ''), proxy: argv.includes('--proxy') };
+  const o = { from: opt('from'), dir: path.resolve(opt('dir')), limit: Number(opt('limit', 0)), perRun: Number(opt('per-run', 1.5)), models: String(opt('models', 'gpt-6-luna,gpt-6-sol')).split(','), lead: opt('lead', 'gpt-6-sol'), staff: opt('staff', 'gpt-6-luna'), sites: opt('sites', ''), base: opt('base', ''), proxy: argv.includes('--proxy') };
   if (!(o.limit > 0)) { console.log('Say what was approved: --limit <US dollars>.'); return 2; }
   if (what === 'compare' && argv.includes('--go')) return compare(o);
   if (what === 'product' && argv.includes('--go')) return product(o);
