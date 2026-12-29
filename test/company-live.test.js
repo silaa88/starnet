@@ -28,7 +28,8 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
     put('ad.md', ad.replace('24', '25').slice(0, 40) + ' Sale'); A.eq(grade()[0], 5, 'a short advert with Latin letters and another price');
 
     const good = { 'research.md': 'بحث '.repeat(30) + 'https://shop.test/a', 'product/index.html': '<!doctype html><html lang="ar" dir="rtl"><style>@media print{b{display:none}}</style><script>localStorage.setItem("a",1)</script>' + 'x'.repeat(80),
-      'product/README.md': 'ك '.repeat(60), 'product/LICENSE.md': 'ش '.repeat(60), 'pricing.json': JSON.stringify({ currency: 'USD', price: 12, launchPrice: 9, floor: 7, why: 'compared with the shops in research.md', assumptions: ['fee 10%'] }), 'listing.md': 'السعر $12 '.repeat(20), 'marketing.md': 'خ '.repeat(60), 'qa.md': 'ف '.repeat(60) };
+      'product/README.md': 'ك '.repeat(60), 'product/LICENSE.md': 'ش '.repeat(60), 'pricing.json': JSON.stringify({ currency: 'USD', price: 12, launchPrice: 9, floor: 7, why: 'compared with the shops in research.md', assumptions: ['fee 10%'] }), 'listing.md': 'السعر $12 '.repeat(20), 'marketing.md': 'خ '.repeat(60), 'qa.md': 'ف '.repeat(60),
+      'finance.json': JSON.stringify({ currency: 'USD', price: 12, feePercent: 10, feeFixed: 0.5, otherPerSale: 0, netPerSale: 10.3, marginPercent: 85.83, fixedCost: 5, breakEvenSales: 1, assumptions: ['fee 10%'] }), 'finance.md': 'ح '.repeat(60), 'legal.md': 'ق '.repeat(60), 'performance.md': 'د '.repeat(60), 'growth.md': 'ن '.repeat(60) };
     const seen = 'result https://www.shop.test/a/ Planner $12', check = (over = {}, s = seen) => { for (const [f, x] of Object.entries({ ...good, ...over })) put(f, x); const g = T.gradeProduct(dir, s); return Object.keys(g.checks).filter(k => !g.checks[k]); };
     A.eq(check(), [], 'a good product passes');
     A.eq(check({}, 'nothing was found'), ['every source was really seen'], 'an invented source');
@@ -37,7 +38,13 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
     A.eq(check({ 'product/index.html': good['product/index.html'].replace('<style>', '<script src="https://cdn.test/x.js"></script><style>') }), ['page loads nothing from outside'], 'a page that needs the internet');
     A.eq(check({ 'product/index.html': good['product/index.html'].replace('setItem(', 'setItem((') }), ['page scripts are valid'], 'a page that cannot run');
     A.eq(check({ 'qa.md': 'TODO '.repeat(30) }), ['no placeholder text'], 'unfinished text');
-    A.eq(check({ 'pricing.json': JSON.stringify({ price: 5, launchPrice: 9, floor: 7, why: 'x'.repeat(80), assumptions: ['a'] }), 'listing.md': 'و '.repeat(60) }), ['price is usable'], 'a price under its floor');
+    A.eq(check({ 'pricing.json': JSON.stringify({ price: 5, launchPrice: 9, floor: 7, why: 'x'.repeat(80), assumptions: ['a'] }), 'listing.md': 'و '.repeat(60) }), ['price is usable', 'accounts add up'], 'a price under its floor, and accounts for another');
+    const books = over => ({ 'finance.json': JSON.stringify({ ...JSON.parse(good['finance.json']), ...over }) });
+    A.eq(check(books({ netPerSale: 11 })), ['accounts add up'], 'a net figure that forgets a fee');
+    A.eq(check(books({ price: 20, netPerSale: 17.5, marginPercent: 87.5 })), ['accounts add up'], 'accounts for another price');
+    A.eq(check(books({ breakEvenSales: 0 })), ['accounts add up'], 'a break-even that covers nothing');
+    A.eq(check({ 'legal.md': '' }), ['all files exist'], 'no legal review');
+    A.eq(T.STAGES.map((x, i) => x.order('P1').includes('Stage ' + (i + 1) + ' of ' + T.STAGES.length)), T.STAGES.map(() => true), 'the stages are numbered as they run');
     A.eq(T.gradeProduct(path.join(dir, 'none')).score, 0, 'an empty folder scores nothing');
 
     // what was spent before counts against the approved amount, in every station of the folder

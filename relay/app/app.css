@@ -732,3 +732,29 @@ body {
   main { padding-block: 4px; }
   .compose-row textarea { max-height: 36px; }
 }
+
+/* THE COMPANY TAB */
+.proj { display: flex; flex-direction: column; gap: 8px; }
+.proj + .proj { margin-top: 8px; }
+.proj .what, .row .tt { font-size: 19px; color: var(--ph-bright); line-height: 1.25; overflow-wrap: anywhere; }
+.row .ts { font-size: 15px; opacity: .72; }
+.meter { height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .5); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ph); }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 16px; opacity: .85; }
+.facts .bad { color: var(--bad); }
+.ask .who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.ask .amount { font-size: 22px; color: var(--gold); }
+.ask .detail { font-size: 17px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ARABIC: right to left, joined letters, and the device's own Arabic face where the pixel font has none */
+body.i18n-ar { direction: rtl; font-family: "VT323", -apple-system, "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; }
+[data-ar], [data-ar] *, .i18n-ar [dir="auto"], .i18n-ar input, .i18n-ar textarea { letter-spacing: 0; font-family: "VT323", -apple-system, "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; }
+[data-ar] { line-height: 1.5; }
+.i18n-ar .kv b { text-align: left; direction: ltr; unicode-bidi: isolate; }
+.i18n-ar #back svg, .i18n-ar .send svg { transform: scaleX(-1); }
+.i18n-ar .steps { padding-left: 0; padding-right: 22px; }
+.i18n-ar .label .more { padding: 6px 8px 6px 0; }
+.i18n-ar .fp, .i18n-ar #setup-link, .i18n-ar pre { direction: ltr; }
+.i18n-ar .msg.agent { box-shadow: inset -3px 0 0 rgba(var(--ph-rgb), .75), var(--vx-slot-shadow); border: 0; padding-right: 14px; }
+.i18n-ar .msg.user { box-shadow: inset 3px 0 0 rgba(var(--gold-rgb), .8), inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(var(--gold-rgb), .16), 0 2px 6px rgba(0, 0, 0, .5); border: 0; padding-left: 14px; }
+.i18n-ar .msg.user .who { text-align: right; }

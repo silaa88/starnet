@@ -14313,7 +14313,7 @@ const remoteVoice = require('./remote/voice.js').makeRemoteVoice({
   // o = { provider }: the engine pinned for this reply (remote/voice.js synthOne), so every sentence speaks in one engine
   synthesize: (text, o) => media.synthesizeStationVoice(text, o)
 });
-const remoteGateway = require('./remote/gateway.js').makeGateway({ host: remoteHost, approvals: remoteApprovals, push: remotePush, voice: remoteVoice, now: () => Date.now() });
+const remoteCompany = require('./remote/company.js').wireRemoteCompany({ now: () => Date.now(), redact: s => redact(s), nameOf: id => remoteAgentName(id), broadcast: e => remoteSessions.broadcast(e), push: m => remotePushSend(m), host: () => ({ company, companyWork, runTable, concurrencyGate, ledger, budget, haltStatus, handleHalt }) }); const remoteGateway = require('./remote/gateway.js').makeGateway({ host: remoteHost, approvals: remoteApprovals, push: remotePush, voice: remoteVoice, company: remoteCompany, now: () => Date.now() });
 const remoteLan = require('./remote/lan.js').makeLanListener({
   sessions: remoteSessions, devices: remoteDevices, gateway: remoteGateway, crypto: remoteCrypto, now: () => Date.now(),
   onPaired: () => { if (remoteRelay) remoteRelay.syncTokens(); },
@@ -14497,7 +14497,7 @@ const agyCrew = AgyCrew.makeAgyCrew({ fs, path, workspaces: WORKSPACES, now: () 
 // made beside the table, never inside it: the table holds names only (test/save-conflicts-route evaluates it with stubs)
 const usageDays = require('./usage-days.js').makeUsageDays({ ledger, now: () => Date.now() });
 
-const companyWork = require('./company-work.js').openWork({ fs, path, dir: WORKSPACES, makeDomainStore, writeDurable: writeFileDurable, onIssue: reportDomainStoreIssue('company-work'), now: () => Date.now(), company, ledger: () => ledger.all() });   // projects, tasks, approvals and shared memory
+const companyWork = require('./company-work.js').openWork({ fs, path, dir: WORKSPACES, makeDomainStore, writeDurable: writeFileDurable, onIssue: reportDomainStoreIssue('company-work'), now: () => Date.now(), company, ledger: () => ledger.all(), onAsk: a => remoteCompany.asked(a) });   // projects, tasks, approvals and shared memory
 const companyRoutes = require('./routes/company.js').makeCompanyRoutes({ company, work: companyWork, admission, gate: concurrencyGate, runTable, runStore, ledger, redact, readBody, deskGate, roster: () => agentRoster, now: () => Date.now() });
 const ROUTES = [
   { m: 'GET', qsplit: '/api/groups', h: handleGroups },

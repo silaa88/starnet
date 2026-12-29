@@ -19,6 +19,7 @@
     expand: 'M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9',
     gear: 'M2 5h7M12 5h2M2 11h2M7 11h7M9 3.5h3v3H9zM4 9.5h3v3H4z',
     picture: 'M2.5 3.5h11v9h-11zM2.5 10.5l3.5-3.5 3 3 2-2 2.5 2.5M10.5 6.2h.01',
+    company: 'M3 13.5V3.5h6v10M9 6.5h4v7M1.5 13.5h13M5 6h2M5 8.5h2M5 11h2',
     station: 'M2.5 3.5h11v9h-11zM2.5 6.5h11M5.5 9.5h5', sessions: 'M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z', files: 'M4 2.5h5.5l2.5 2.5v8.5H4zM9.5 2.5V5H12', activity: 'M1.5 8.5h3l2-5 3 9 2-4h3'
   };
   function icon(name) {
@@ -31,7 +32,7 @@
 
   const S = {
     rec: null, client: null, linkState: 'connecting', lastOkAt: 0, latency: null,
-    status: null, approvals: [], threads: [], threadsState: 'loading', files: [], routines: [],
+    status: null, company: null, companyError: '', approvals: [], threads: [], threadsState: 'loading', files: [], routines: [],
     tab: 'station', page: null, thread: null, file: null, target: null, query: '',
     live: new Map(),            // runId -> { streamId, agentId, text, steps:[], ended }
     stepOf: new Map(),
@@ -210,7 +211,7 @@
     return { agentId, path: t.replace(/^\.\//, '') };
   }
   function mdNode(text, agentId) {
-    const root = el('div', 'md');
+    const root = el('div', 'md'); root.setAttribute('data-no-i18n', ''); root.dir = 'auto';
     String(text).split('```').forEach((part, i) => {
       if (i % 2 === 1) { root.appendChild(el('pre', null, part.replace(/^[A-Za-z0-9_+-]*\n/, '').replace(/\n$/, ''))); return; }
       for (const blk of part.split(/\n{2,}/)) {
@@ -342,6 +343,11 @@
       for (const [runId, L] of S.live) if (!L.ended && !running.has(runId) && Date.now() - (L.seenAt || 0) > 4000) L.ended = { runId, reason: 'gone' };
     } catch (_) {}
   }
+  // the company: read when its tab is open, when a request arrives, and once at the start for the badge
+  async function refreshCompany() {
+    try { const r = await call('company'); if (r.ok) { S.company = r.data; S.companyError = ''; } else S.companyError = r.error === 'unknown request' ? 'This station is too old for the company page. Update it at the desk.' : r.error; }
+    catch (e) { S.companyError = e.message; }
+  }
   async function refreshApprovals() { try { const r = await call('approvals'); if (r.ok) { S.approvals = r.data; for (const a of S.approvals) if (!S.arrivedAt.has(a.promptId)) S.arrivedAt.set(a.promptId, Date.now()); } } catch (_) {} }
   async function refreshThreads() {
     const client = S.client, read = S.threadsRead = {};
@@ -379,6 +385,7 @@
       try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) {}
       render(true); return;
     }
+    if (e.type === 'company.ask') { refreshCompany().then(() => render(true)); return; }
     if (e.type === 'approval.closed') { S.approvals = S.approvals.filter(a => a.promptId !== e.promptId); render(true); return; }
     if (e.type === 'run.started') { S.live.set(e.runId, { streamId: e.streamId, agentId: e.agentId, text: '', steps: [], ended: null, seenAt: Date.now() }); statusSoonish(); if (S.tab === 'sessions') activitySoonish(); render(true); return; }
     const L = e.runId && S.live.get(e.runId);
@@ -901,6 +908,7 @@
       openThread(m[1], agentId); return;
     }
     if (url === '#needs') { closeViewer(); setTab('station'); }
+    if (url === '#company') { closeViewer(); setTab('company'); }
   }
 
   /* ---------- rendering ---------- */
@@ -909,6 +917,7 @@
     S.tab = t; S.thread = null; S.file = null; S.page = null;
     if (t === 'sessions') refreshThreads().then(() => render(true));
     if (t === 'sessions') refreshActivity().then(() => render(true));
+    if (t === 'company') refreshCompany().then(() => render(true));
     if (t === 'station') { refreshView(); Promise.all([refreshThreads(), refreshActivity()]).then(() => render(true)); }
     render();
   }
@@ -921,19 +930,21 @@
     const v = $('view');
     if (soft && v.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return;
     if (soft && touching) { softOwed = true; return; }
+    if (soft && S.arming && Date.now() - S.arming < 4000) return;   // the stop is armed: a redraw would lose the second tap
     const key = viewKey(), prevKey = v.dataset.key || '';
     S.scroll[prevKey] = v.scrollTop;
     const crewEl = v.querySelector('.crew'); const crewX = crewEl ? crewEl.scrollLeft : 0;
     const pushed = !!(S.thread || S.file || S.page);
     const needs = S.approvals.length;
     $('n-needs').hidden = !needs; $('n-needs').textContent = needs || '';
+    const owed = S.company ? S.company.asks.length : 0; $('n-company').hidden = !owed; $('n-company').textContent = owed || '';
     for (const b of document.querySelectorAll('.tab')) b.setAttribute('aria-selected', String(b.dataset.tab === S.tab));
     $('back').hidden = !pushed; $('gear').hidden = pushed; $('tabs').hidden = pushed || S.linkState === 'removed';
     const openRow = S.thread && S.threads.find(x => x.streamId === S.thread.streamId);
     const bw = $('bar-well'); bw.hidden = !S.thread; if (S.thread) bw.replaceChildren(well(S.thread.agentId, 'sm'));
     const firstSaid = S.thread && (S.thread.turns || []).find(t => t.role === 'user' && !t.station && !t.from);
     $('bar-title').textContent = S.thread ? ((openRow && (plain(openRow.title) || plain(openRow.preview))) || (firstSaid && plain(firstSaid.content).slice(0, 80)) || agentName(S.thread.agentId)) : S.file ? (S.file.name || 'FILE') : S.page === 'settings' ? 'SETTINGS'
-      : S.tab === 'sessions' ? 'SESSIONS' :  ((S.status && S.status.station) || 'STATION');
+      : S.tab === 'sessions' ? 'SESSIONS' : S.tab === 'company' ? 'COMPANY' : ((S.status && S.status.station) || 'STATION');
     const sub = $('bar-sub'); sub.hidden = !S.thread;
     if (S.thread) sub.textContent = agentName(S.thread.agentId) + (streamLive(S.thread.streamId) ? ' · working' : '');
     const target = S.thread ? S.thread.agentId : S.target;
@@ -954,6 +965,7 @@
     else if (S.thread) renderThread(v);
     else if (S.page === 'settings') renderSettings(v);
     else if (S.tab === 'station') renderStation(v);
+    else if (S.tab === 'company') renderCompany(v);
     else if (S.tab === 'sessions') renderSessions(v);
     else renderSessions(v);
     if (key === prevKey) { v.scrollTop = S.scroll[key] || 0; const c = v.querySelector('.crew'); if (c) c.scrollLeft = crewX; }
@@ -1213,6 +1225,77 @@
     if (S.threads.length > 6 || S.query) all.appendChild(q);
     fill();
     all.appendChild(l); v.appendChild(all);
+  }
+
+  /* ---------- the company: what waits for the Commander, the projects, the money, and the stop ---------- */
+  const usd = n => '$' + (Number(n) || 0).toFixed(Math.abs(n) > 0 && Math.abs(n) < 1 ? 4 : 2);
+  const ASK_KIND = { spend: 'Spend money', paid_service: 'Paid service', publish: 'Publish', business_message: 'Business message', contract: 'Contract', ad_campaign: 'Ad campaign', refund: 'Refund', permission: 'Permission', delete_data: 'Delete data', legal_or_financial: 'Legal or financial' };
+  const words = (cls, text) => { const n = el('div', cls, text); n.setAttribute('data-no-i18n', ''); n.dir = 'auto'; return n; };   // what an agent wrote: never translated, in its own direction
+  function companyAsk(a) {
+    const box = el('div', 'ask');
+    const who = el('div', 'who'); who.append(el('span', null, ASK_KIND[a.kind] || a.kind), words('by', a.by + ' · ' + a.id)); box.appendChild(who);
+    box.appendChild(words('what', a.title));
+    if (a.amount) box.appendChild(words('amount', a.amount));
+    if (a.detail) box.appendChild(words('detail', a.detail));
+    if (a.outside) box.appendChild(el('div', 'err-line', 'Written after reading outside content. Check it before you answer.'));
+    const ta = el('textarea'); ta.rows = 1; ta.placeholder = 'A note for the agent (optional)'; ta.value = S.drafts.get(a.id) || ''; ta.oninput = () => S.drafts.set(a.id, ta.value); box.appendChild(ta);
+    const row = el('div', 'btns fill');
+    const mk = (label, cls, verdict) => { const b = el('button', 'btn ' + cls, label); b.type = 'button'; b.onclick = async () => {
+      for (const x of box.querySelectorAll('button')) x.disabled = true;
+      try { const r = await call('companyAnswer', { id: a.id, verdict, note: ta.value }); if (!r.ok) { toast(r.error, true); } else { S.drafts.delete(a.id); ta.blur(); toast(verdict === 'approve' ? 'Approved' : 'Rejected'); } } catch (e) { toast(e.message, true); }
+      await refreshCompany(); render();
+    }; row.appendChild(b); return b; };
+    if (!a.desk) mk('Approve', 'go', 'approve');
+    mk('Reject', 'no', 'reject'); box.appendChild(row);
+    box.appendChild(el('div', 'note', a.desk ? 'This opens an outside action, so it is approved at the desk. You can refuse it here.' : 'Your answer goes on record. Any outside action still asks again before it happens.'));
+    if (S.linkState !== 'open') for (const b of box.querySelectorAll('button')) b.disabled = true;
+    return box;
+  }
+  function stopCard(c) {
+    const s = section('Emergency stop'), card = el('div', 'glass pad');
+    card.appendChild(el('div', 'note-line', c && c.stopped ? 'Automatic work is stopped. Start it again at the desk.' : 'Stops every running agent and all automatic work. Starting again is done at the desk.'));
+    const b = el('button', 'btn no', 'STOP EVERYTHING'); b.type = 'button'; b.id = 'halt'; b.disabled = S.linkState !== 'open';
+    let armed = false;
+    b.onclick = async () => {
+      if (!armed) { armed = true; S.arming = Date.now(); b.textContent = 'Tap again to stop everything'; setTimeout(() => { armed = false; b.textContent = 'STOP EVERYTHING'; }, 4000); return; }
+      b.disabled = true;
+      try { const r = await call('halt', { sure: true }); toast(r.ok ? 'Everything was stopped' : r.error, !r.ok); } catch (e) { toast(e.message, true); }
+      S.arming = 0; await refreshCompany(); render();
+    };
+    const row = el('div', 'btns'); row.appendChild(b); card.appendChild(row); s.appendChild(card); return s;
+  }
+  function renderCompany(v) {
+    staleNote(v); const c = S.company;
+    if (S.companyError) v.appendChild(el('div', 'err-line', S.companyError));
+    if (!c) { if (!S.companyError) v.appendChild(el('div', 'empty', 'Loading…')); v.appendChild(stopCard(null)); return; }
+    if (c.asks.length) { const s = section('Needs you · ' + c.asks.length, true); for (const a of c.asks) s.appendChild(companyAsk(a)); v.appendChild(s); }
+    const now = section('Now'), card = el('div', 'glass pad');
+    const kv = (k, val) => { const r = el('div', 'kv'); r.append(el('span', null, k), el('b', null, val)); card.appendChild(r); };
+    if (c.on) { kv('Agents', c.agents); kv('Departments', c.departments); }
+    kv('Working now', c.active + ' / ' + c.max);
+    if (c.money) { kv('Model spend today', usd(c.money.today)); kv('Model spend in all', c.money.cap ? usd(c.money.total) + ' / ' + usd(c.money.cap) : usd(c.money.total)); }
+    if (!c.money || !c.money.known) card.appendChild(el('div', 'err-line', 'The spending record is not complete. Check it at the desk.'));
+    now.appendChild(card); v.appendChild(now);
+    const ps = section('Projects' + (c.projects.length ? ' · ' + c.projects.length : ''));
+    if (!c.projects.length) ps.appendChild(el('div', 'empty', 'No projects yet. Ask ATLAS for one below.'));
+    for (const p of c.projects) {
+      const g = el('div', 'glass pad proj'); g.appendChild(words('what', p.name));
+      const bar = el('div', 'meter'), fill = el('i'); fill.style.width = (p.percent || 0) + '%'; bar.appendChild(fill); g.appendChild(bar);
+      const line = el('div', 'facts');
+      line.append(el('span', null, p.done + ' of ' + p.tasks + ' tasks accepted'));
+      if (p.review) line.append(el('span', null, p.review + ' in review'));
+      if (p.late || p.lateTasks) line.append(el('span', 'bad', 'Late'));
+      if (p.status !== 'active') line.append(el('span', null, p.status));
+      line.append(el('span', null, p.budgetUsd ? usd(p.spentUsd) + ' / ' + usd(p.budgetUsd) : usd(p.spentUsd)));
+      g.appendChild(line); ps.appendChild(g);
+    }
+    v.appendChild(ps);
+    if (c.tasks.length) {
+      const ts = section('Open work · ' + c.tasks.length), l = el('div', 'list');
+      for (const t of c.tasks) { const r = el('div', 'row'), b = el('span', 't'); b.append(words('tt', t.title), words('ts', t.name)); r.append(b, el('span', 'd', t.status === 'review' ? 'In review' : 'Working')); l.appendChild(r); }
+      ts.appendChild(l); v.appendChild(ts);
+    }
+    v.appendChild(stopCard(c));
   }
 
   function openThread(streamId, agentId) {
@@ -1522,6 +1605,9 @@
       }
       rs.appendChild(l); v.appendChild(rs);
     }
+    const ls = section('Language'), lk = el('div', 'btns fill');
+    for (const [code, label] of [['ar', 'العربية'], ['en', 'English']]) { const b = el('button', 'btn' + (I18n.lang() === code ? ' go' : ''), label); b.type = 'button'; b.setAttribute('data-no-i18n', ''); b.onclick = () => I18n.set(code).then(() => render()); lk.appendChild(b); }
+    ls.appendChild(lk); v.appendChild(ls);
     const cs = section('Colour'), keys = el('div', 'themes'), cur = themeNow();
     for (const [n] of THEMES) {
       const k = el('button', 'btn theme-key' + (n === cur ? ' on' : '')); k.type = 'button';
@@ -1873,6 +1959,7 @@
       if (looking()) {
         if (S.thread && S.thread.retry && !S.thread.read) refreshThread();
         refreshStatus().then(() => {
+          if (S.tab === 'company' && !S.thread && !S.page) return refreshCompany();
           if (S.tab === 'sessions' && !S.thread && !S.file && !S.page) return refreshActivity();
         }).then(() => { render(true); ensurePortraits(); });
       }

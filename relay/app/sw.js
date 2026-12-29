@@ -6,7 +6,7 @@
       decrypts it before it arrives here. A tap opens the app on the right screen. */
 'use strict';
 const CACHE = 'starnet-remote-%SHELL%';   // the relay writes in a fingerprint of the shell's exact bytes
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'store.js', 'phone-client.js', 'vt323.woff2', 'icon.svg', 'icon-180.png', 'manifest.webmanifest'];
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'ar.js', 'i18n.js', 'store.js', 'phone-client.js', 'vt323.woff2', 'icon.svg', 'icon-180.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 /* An UPDATE (an older copy was here) also reloads every open window into the new app, so a phone that is still
    running an older page (whose own script cannot do this) shows the new version on the open that fetched it, not

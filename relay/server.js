@@ -76,7 +76,9 @@ function makeRelay(opts) {
   const o = opts || {};
   const appDir = o.appDir ? path.resolve(o.appDir) : null;
   // single files served from outside appDir (run from the repo: the station's own VT323 font)
-  const extra = new Map(Object.entries(o.extraFiles || {}).map(([k, v]) => [k, path.resolve(v)]));
+  // the translation layer is the station's own file too (the Docker image copies it into ./app)
+  const shared = path.join(__dirname, '..', 'frontend', 'app', 'i18n.js');
+  const extra = new Map(Object.entries(Object.assign(appDir && !fs.existsSync(path.join(appDir, 'i18n.js')) && fs.existsSync(shared) ? { '/i18n.js': shared } : {}, o.extraFiles)).map(([k, v]) => [k, path.resolve(v)]));
   const log = o.log || ((m) => console.log('[relay] ' + m));
   const stations = new Map();   // rid -> { ws, tokens:Set, phones:Map(conn -> ws) }
   let nextConn = 1;
@@ -146,11 +148,11 @@ function makeRelay(opts) {
     files.set(abs, f);
     return f;
   }
-  const SHELL = ['index.html', 'app.css', 'app.js', 'store.js', 'phone-client.js', 'icon.svg', 'icon-180.png', 'manifest.webmanifest'];
+  const SHELL = ['index.html', 'app.css', 'app.js', 'ar.js', 'i18n.js', 'store.js', 'phone-client.js', 'icon.svg', 'icon-180.png', 'manifest.webmanifest'];
   let swMemo = { key: '', f: null };
   function withShellVersion(f) {
     const h = crypto.createHash('sha256');
-    for (const n of SHELL) { const g = loadFile(path.join(appDir, n)); if (g) h.update(g.etag); }
+    for (const n of SHELL) { const g = loadFile(extra.get('/' + n) || path.join(appDir, n)); if (g) h.update(g.etag); }
     const font = extra.get('/vt323.woff2') || path.join(appDir, 'vt323.woff2'), g = loadFile(font); if (g) h.update(g.etag);
     const key = f.etag + h.digest('base64');
     if (swMemo.key !== key) swMemo = { key, f: packed(Buffer.from(String(f.buf).split('%SHELL%').join(b64u(crypto.createHash('sha256').update(key).digest()).slice(0, 12))), 'sw.js') };
@@ -324,7 +326,7 @@ if (require.main === module) {
     appDir: process.env.APP_DIR || path.join(__dirname, 'app'),
     extraFiles: { '/vt323.woff2': path.join(__dirname, '..', 'frontend', 'assets', 'fonts', 'vt323.woff2') }
   });
-  relay.listen(port).then((p) => console.log('[relay] listening on ' + p));
+  relay.listen(port, process.env.HOST).then((p) => console.log('[relay] listening on ' + p));
   // last line of defence: log and keep switching (a crash would drop every station and phone at once)
   process.on('uncaughtException', (e) => console.error('[relay] uncaught', e && e.stack || e));
   process.on('unhandledRejection', (e) => console.error('[relay] unhandled', e && e.stack || e));

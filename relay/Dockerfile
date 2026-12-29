@@ -5,6 +5,7 @@ WORKDIR /srv
 COPY relay/server.js relay/ws-lite.js ./
 COPY relay/app/ ./app/
 COPY frontend/assets/fonts/vt323.woff2 ./app/vt323.woff2
+COPY frontend/app/i18n.js ./app/i18n.js
 ENV NODE_ENV=production APP_DIR=/srv/app PORT=8080
 USER node
 EXPOSE 8080

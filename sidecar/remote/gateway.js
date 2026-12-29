@@ -39,6 +39,9 @@
      speech    { id, offset?, length? }   that reply's audio in sealed chunks (≤ 64 KB each)
      routines                        scheduled routines
      routine   { jobId, enabled }    pause or resume one
+     company                         projects, open tasks, requests that wait for the Commander, model spend
+     companyAnswer { id, verdict, note? }   approve | reject one request (one that opens an outside action is approved at the desk)
+     halt      { sure:true }         the E-STOP: everything on the station stops. Starting again is done at the desk
      ping                            liveness; the phone's link lamp reads this
 
    Errors are plain sentences a person can act on. A host that throws never takes the gateway down. */
@@ -234,6 +237,21 @@ function makeGateway(deps) {
       if (typeof a.enabled !== 'boolean') return bad('say whether the schedule should be on or off');
       const r = await host.setRoutine({ jobId, enabled: a.enabled, deviceId: (ctx && ctx.deviceId) || '' });
       return r && r.ok ? good(r) : bad((r && r.error) || 'that schedule could not be changed');
+    },
+
+    async company() { return deps.company ? good(deps.company.overview()) : bad('this station has no company'); },
+
+    async companyAnswer(a) {
+      if (!deps.company) return bad('this station has no company');
+      if (a.verdict !== 'approve' && a.verdict !== 'reject') return bad('the verdict is approve or reject');
+      const r = deps.company.answer({ id: id(a.id), verdict: a.verdict, note: typeof a.note === 'string' ? a.note.slice(0, 1000) : '' });
+      return r.ok ? good({ status: r.status }) : bad(r.error);
+    },
+
+    async halt(a) {
+      if (!deps.company) return bad('this station cannot be stopped from a phone');
+      if (a.sure !== true) return bad('confirm that everything should stop');
+      return good(await deps.company.halt());
     }
   };
 
